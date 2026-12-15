@@ -1,0 +1,6 @@
+# HeatVision AI backend — runtime dependencies
+fastapi>=0.115            # web framework (async, OpenAPI docs)
+uvicorn[standard]>=0.30   # ASGI server
+pydantic>=2.7             # data validation
+pydantic-settings>=2.3    # typed settings from environment / .env
+httpx>=0.27               # async HTTP client for FortyGuard, Qwen and the Supabase Data API

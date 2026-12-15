@@ -1,0 +1,93 @@
+{
+  "run_at_utc": "2026-12-15T15:18:44.229194+00:00",
+  "fortyguard_usage": {
+    "http_status": 200,
+    "elapsed_s": 2.66,
+    "body": {
+      "api_key": null,
+      "subscription_id": "sub_lg61tr81ee",
+      "plan_details": {
+        "plan_type": "Premium",
+        "cycle_type": "One-Time",
+        "subscription_start_date": "Dec 15, 2026",
+        "billing_period": "Dec 15, 2026 \u2013 Jan 14, 2027",
+        "active": true,
+        "credits_reset_date": "Jan 14, 2027"
+      },
+      "api_key_details": {
+        "status": "active",
+        "valid": true,
+        "expiry_date": "2027-01-14T02:10:40.741040Z",
+        "api_access_available": true
+      },
+      "credit_summary": {
+        "total_available_credits": 1000000,
+        "cycle_credits_used": 4220,
+        "cycle_remaining_credits": 995780,
+        "cycle_usage_percentage": 0.4,
+        "total_credits_used": 4220,
+        "total_remaining_credits": 995780
+      },
+      "activity_breakdown": [
+        {
+          "name": "Heatmap Generation",
+          "credits": 4220,
+          "count": 1,
+          "percentage": 0.42
+        },
+        {
+          "name": "Unused Credits",
+          "credits": 995780,
+          "count": 0,
+          "percentage": 99.58
+        }
+      ],
+      "credits_by_product": {
+        "api": 4220,
+        "mcp": 0,
+        "unlabelled": 0
+      },
+      "total_credits_used": 4220,
+      "billing_cycle": {
+        "start_date": "2026-12-15T02:10:40.741317+00:00",
+        "end_date": "2027-01-14T02:10:40.741317+00:00",
+        "credits_reset_date": "2027-01-14T02:10:40.741040+00:00"
+      }
+    },
+    "ok": true
+  },
+  "qwen": {
+    "model_configured": "qwen4-35b-a3b",
+    "models_http_status": 200,
+    "models_count": 107,
+    "model_listed": true,
+    "similar_models": [
+      "qwen3.5-35b-a3b",
+      "qwen3.6-35b-a3b",
+      "qwen4-35b-a3b",
+      "qwen4-max"
+    ],
+    "chat_http_status": 200,
+    "chat_elapsed_s": 1.83,
+    "chat_model_returned": "qwen4-35b-a3b",
+    "finish_reason": "tool_calls",
+    "tool_calls": [
+      {
+        "name": "get_point_temperature",
+        "arguments": "{\"point\": \"A\"}"
+      }
+    ],
+    "content_preview": "",
+    "usage": {
+      "prompt_tokens": 183,
+      "total_tokens": 211,
+      "completion_tokens": 28,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 183
+      },
+      "completion_tokens_details": {}
+    },
+    "ok": true
+  }
+}

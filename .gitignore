@@ -1,0 +1,27 @@
+.env
+.env.*
+!.env.example
+
+.venv/
+__pycache__/
+*.pyc
+
+.pytest_cache/
+.DS_Store
+# --- Added in Phase 1 (2026-12-15) ---
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# Generated files
+outputs/
+*.log
+
+# Official FortyGuard quickstart: a separate git clone kept as read-only
+# reference (upstream: https://github.com/FortyGuard-Tech/temperature-api-quickstart)
+evaluation/api/temperature-api-quickstart/
+
+# Local editor / tool settings
+.claude/settings.local.json

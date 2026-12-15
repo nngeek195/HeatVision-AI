@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/*
+ * HeatVision AI — foundation tokens (Phase 1).
+ * Core pairs: Wine on Blush, Slate on Mint (contrast checked, see README).
+ * The full design system is built in Phase 3. Brand colours are never used
+ * for the temperature scale.
+ */
+:root {
+  --wine: #6b1d3a;
+  --blush: #f8e5e8;
+  --slate: #2e3c45;
+  --mint: #ddf3ea;
+  --surface: #ffffff;
+  --muted: #5b6770;
+  --ok: #1f6b4a;
+  --fail: #8a1c2b;
+}
+
+@theme inline {
+  --color-wine: var(--wine);
+  --color-blush: var(--blush);
+  --color-slate: var(--slate);
+  --color-mint: var(--mint);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-ok: var(--ok);
+  --color-fail: var(--fail);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--blush);
+  color: var(--slate);
+}
