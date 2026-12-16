@@ -1,0 +1,13 @@
+# HeatVision AI reverse proxy. Caddy obtains and renews the HTTPS certificate for SITE_DOMAIN.
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	@backend path /api/* /health /health/*
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

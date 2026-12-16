@@ -1232,6 +1232,7 @@ Source: `backend/scripts/mcp_discover.py` (read-only `initialize` + `tools/list`
 | D23 | Strict CSP/HSTS on the API only in production | `/docs` (Swagger UI) needs scripts in development; production serves no HTML from the API. |
 | D24 | Host-neutral Docker images + guide; CI without secrets | User choice (recommended option). Works on Vercel/Render/Railway/Fly or a VPS; CI can never spend credits. |
 | D25 | Assistant uses Claude through the official `anthropic` SDK when `CLAUDE_API_KEY`/`ANTHROPIC_API_KEY` is set; otherwise Qwen | User request after the Qwen account was blocked. `ClaudeClient` keeps the same `chat()` interface, so the tool loop, its safety rules (no paid calls, no forecasts) and the tests are unchanged. Raw response blocks (including thinking) are replayed unchanged in the tool loop, as the Messages API requires. Default model `claude-opus-5-5`, effort `medium`, server-side refusal fallback on; no `temperature` (rejected by current Claude models). |
+| D26 | Single-VPS hosting: Docker Compose + Caddy on one domain (owner request) | Nothing but Docker on the server. Caddy renews HTTPS certificates itself. With one origin, the CSP and CORS stay simple. `sslip.io` works when there is no domain. |
 | D13 | Frontend calls the backend directly from the browser (CORS limited to the frontend origin); Next.js reads **no** root `.env` | Next.js only loads `.env*` from `frontend/`, so server secrets in the root `.env` can never be inlined into the browser bundle. Verified by scanning the build output. |
 
 ## Decisions Needed Before Phase 1
@@ -1322,6 +1323,7 @@ These need your input. **Recommended options are marked ★.**
 | 2026-12-16 (P1) | Data API with secret key, before the SQL was run | `PGRST205 Could not find the table 'public.api_results' in the schema cache` (×3); key accepted (OpenAPI root 200, no paths). Diagnosed as "migration not yet applied". |
 | 2026-12-16 (P1) | User ran `001_init.sql` in the Supabase SQL Editor; status page reported by user | ✅ Backend API OK; Configuration OK; Database OK, "Connected · 1283.4 ms" |
 | 2026-12-16 (P1) | `check_supabase()` called directly | ✅ `ok: true`, `missing_tables: []`, 886.7 ms |
+| 2026-12-16 (VPS) | `docker-compose.vps.yml` run locally with `SITE_DOMAIN=localhost` (Caddy local certificate) | ✅ All 3 services up, backend and frontend healthy; `/health/ready` ready; home 200; HTTP→HTTPS 308; CSP + HSTS present; `/docs` 404; raw route 404; `/api/chat` answered via Claude through Caddy (3,294 tokens). Stack stopped afterwards |
 | 2026-12-16 (Claude) | Direct `ClaudeClient` two-step tool call (`claude-opus-5-5`) | ✅ `tool_calls` → tool result → final text; 386 + 434 tokens |
 | 2026-12-16 (Claude) | Live `/api/chat` on the dev backend: "What can you do?", "temperature in Phoenix tomorrow?", "heat map for downtown Phoenix on 2026-07-15" | ✅ Grounded capability answer (no tools); forecast refused, with saved maps listed (`search_place`, `list_saved_maps`); paid map only **proposed** (`confirm_paid` action, 4,220 credits shown, nothing spent). 3,758 / 12,564 / 14,595 tokens. **0 FortyGuard credits** |
 | 2026-12-16 (Claude) | `pytest -q` (new `tests/test_claude_client.py`: message/tool translation, thinking replay, refusal, SDK errors, provider selection), `ruff`, `pip-audit` | ✅ **154 passed**; ruff clean; 0 known vulnerabilities |
@@ -1403,7 +1405,21 @@ These need your input. **Recommended options are marked ★.**
 
 ## Latest Checkpoint
 
-**Date:** 2026-12-16 (AI assistant switched to Claude)
+**Date:** 2026-12-16 (single-VPS hosting prepared at the owner's request)
+
+**Completed:**
+- At the owner's request ("host this in my vps and give access to others"), added a single-VPS setup. It needs only Docker on the server.
+- New files:
+  - `docker-compose.vps.yml`: Caddy (automatic HTTPS) plus the backend and frontend, on one domain. `/api/*` and `/health*` go to the backend; everything else goes to the frontend. Only ports 80/443 are public. The backend trusts `X-Forwarded-For` only from Caddy's fixed IP. `RAW_API_ENABLED` is forced off.
+  - `deploy/Caddyfile`.
+  - `VPS_GUIDE.md`: step-by-step guide for beginners.
+- **Security note:** commit `8392f8c` (pushed to the public GitHub repo) contains `test.py` with a real Alibaba Model Studio API key. The key must be revoked in Alibaba Cloud. `test.py` is removed from the working tree, but it is still in the Git history.
+
+**Open:** FortyGuard written public-use confirmation (Known Issue 11) before sharing publicly. The owner runs the deployment on their VPS.
+
+---
+
+*Previous checkpoint (2026-12-16, AI assistant switched to Claude):*
 
 **Completed:**
 - At the user's request, the assistant now uses Claude (`claude-opus-5-5`) through the official `anthropic` SDK. Files:
