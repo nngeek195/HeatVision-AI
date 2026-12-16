@@ -69,7 +69,7 @@ async def environment_at_tile(cache_key: str, point: MapPoint, request: Request,
         cost = 0 if state["cached"] or state["running_job_id"] else guard.cost_of("/v1/env_params")
         return {"cache_key": key, **state, "estimated_credits": cost, "anchor": anchor,
                 "daily_budget": {"spent_today_estimated": spent, "daily_cap": guard.daily_cap,
-                                 "within_cap": spent + cost <= guard.daily_cap}}
+                                 "within_cap": guard.within_daily_cap(spent, cost)}}
     envelope = await _submit(request, response, "/v1/env_params", env.to_payload(), key, include_result)
     if isinstance(envelope, dict):
         envelope["anchor"] = anchor

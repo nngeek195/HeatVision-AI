@@ -376,7 +376,7 @@ class Assistant:
         spent = await self._guard.spent_today()
         actions.append({"type": "confirm_paid", "kind": kind, "summary": summary, "credits": cost,
                         "endpoint": endpoint, "body": body, "after": after,
-                        "within_daily_cap": spent + cost <= self._guard.daily_cap})
+                        "within_daily_cap": self._guard.within_daily_cap(spent, cost)})
         return {"proposed": True, "credits": cost, "requires_user_confirmation": True,
                 "note": "A confirmation button is now shown to the user. Nothing has been spent."}
 

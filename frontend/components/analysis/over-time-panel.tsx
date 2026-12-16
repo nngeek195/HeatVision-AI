@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 import {
   api, ApiError, type AnalyticType, type AreaRequest, type Comparison, type DryRun, type RelatedMap,
+  todayBudget,
 } from "@/lib/api";
 import { describePeriod, layerFromComparison, layerFromCompact, type Layer } from "@/lib/layers";
 import { useJob } from "@/lib/use-job";
@@ -156,8 +157,7 @@ export function OverTimePanel({ base, baseKey, unit, onShowLayer, onSpent }: {
             <div className="rounded-lg border border-line bg-surface p-4 text-sm shadow-[var(--shadow-card)]">
               <p className="text-ink-soft">
                 Uses <strong className="text-ink">{currentDry.data!.estimated_credits.toLocaleString()}</strong> FortyGuard
-                credits (today {currentDry.data!.daily_budget.spent_today_estimated.toLocaleString()} of{" "}
-                {currentDry.data!.daily_budget.daily_cap.toLocaleString()}).
+                credits ({todayBudget(currentDry.data!.daily_budget.spent_today_estimated, currentDry.data!.daily_budget.daily_cap)}).
               </p>
               {currentDry.data!.daily_budget.within_cap
                 ? <Button className="mt-3 w-full" onClick={() => startJob(() => api.generate(request!))}>Run period analysis</Button>

@@ -126,7 +126,7 @@ async def area_heatmap(body: AreaHeatmapRequest, request: Request, response: Res
             "aoi": heatmap.aoi, "area_km2": round(heatmap.area_km2, 2),
             "granularity_m": heatmap.granularity,
             "daily_budget": {"spent_today_estimated": spent, "daily_cap": cap,
-                             "within_cap": spent + cost <= cap},
+                             "within_cap": guard.within_daily_cap(spent, cost)},
         }
     return await _submit(request, response, "/v1/heatmap", heatmap.to_payload(), key,
                          include_result)

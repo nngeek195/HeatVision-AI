@@ -66,11 +66,12 @@ echo 'SITE_DOMAIN=heat.yourdomain.com' >> .env      # or 203-0-113-5.sslip.io
 chmod 600 .env
 ```
 
-Recommended for a public site: add lower limits so strangers cannot use up your FortyGuard credits:
+Optional limits on FortyGuard credit use. By default there is **no daily limit**. The 100,000-credit
+reserve floor and the per-visitor hourly limit (12 new maps) always apply:
 
 ```bash
-echo 'CREDIT_DAILY_CAP=21100' >> .env              # about 5 new maps per day for everyone together
-echo 'LIVE_JOBS_PER_IP_PER_HOUR=3' >> .env
+echo 'CREDIT_DAILY_CAP=84400' >> .env              # optional: max credits per day (about 20 maps)
+echo 'LIVE_JOBS_PER_IP_PER_HOUR=3' >> .env         # optional: fewer new maps per visitor per hour
 ```
 
 ## Step 6: Start it

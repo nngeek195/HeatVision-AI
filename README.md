@@ -136,10 +136,16 @@ Never report an unexecuted test as successful.
 
 ## Latest Checkpoint
 
-**Date:** To be recorded.
+**Date:** 2026-12-16
 
-**Completed:** Phase 0 has not yet been reviewed.
+**Completed:**
+- Phases 0–6 are complete. The AI assistant runs on Claude (`claude-opus-5-5`).
+- Single-VPS hosting is set up (`docker-compose.vps.yml`, `deploy/Caddyfile`, `VPS_GUIDE.md`) and live at the owner's domain.
+- **Daily credit cap removed** (owner request). `CREDIT_DAILY_CAP` is now optional and unset by default; set a number to re-enable it. The 100,000-credit reserve floor and the per-visitor hourly limit still apply. The frontend shows "no daily limit".
+- Tests: 155 backend passed, ruff clean; 26 frontend passed; typecheck, lint and build OK.
 
-**Waiting for:** Repository audit and architecture proposal.
+**Known issue:** the hosted assistant shows "temporarily unavailable". The same Claude key works from the development machine, so the cause is the VPS environment (`.env` contents or outbound network). It is being checked through the backend log.
 
-**Next action:** Review Phase 0 findings and request approval before implementation
+**Open:** FortyGuard written confirmation for public use; revoke the Alibaba key that was exposed in commit `8392f8c`.
+
+The full phase-by-phase record (tests, API findings, decisions D1–D26, known issues) is in the Git history, in the README before commit `c253fe3`.

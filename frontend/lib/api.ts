@@ -1,5 +1,12 @@
 /** Typed client for the HeatVision backend. The browser never talks to FortyGuard directly. */
 
+/** "today 4,220 of 84,400", or "today 4,220, no daily limit" when the backend has no daily cap. */
+export function todayBudget(spent: number, cap: number | null): string {
+  return cap == null
+    ? `today ${spent.toLocaleString()}, no daily limit`
+    : `today ${spent.toLocaleString()} of ${cap.toLocaleString()}`;
+}
+
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8010";
 
 export type DateTimeSpec =
@@ -20,7 +27,7 @@ export type DryRun = {
   cache_key: string; cached: boolean; running_job_id: string | null; stored_at: string | null;
   estimated_credits: number; area_km2: number; granularity_m: number;
   aoi: GeoJSON.FeatureCollection;
-  daily_budget: { spent_today_estimated: number; daily_cap: number; within_cap: boolean };
+  daily_budget: { spent_today_estimated: number; daily_cap: number | null; within_cap: boolean };
 };
 
 export type JobEnvelope = {
@@ -44,7 +51,7 @@ export type Place = {
 
 export type Credits = {
   plan_type: string | null; credits_remaining: number | null; credits_reset_date: string | null;
-  daily_cap: number; spent_today_estimated: number;
+  daily_cap: number | null; spent_today_estimated: number;
 };
 
 export type AreaRequest = {
@@ -80,7 +87,7 @@ export type EnvAnchor = {
 
 export type EnvDryRun = {
   cache_key: string; cached: boolean; running_job_id: string | null; estimated_credits: number;
-  anchor: EnvAnchor; daily_budget: { spent_today_estimated: number; daily_cap: number; within_cap: boolean };
+  anchor: EnvAnchor; daily_budget: { spent_today_estimated: number; daily_cap: number | null; within_cap: boolean };
 };
 
 export type EnvResult = {
