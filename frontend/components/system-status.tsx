@@ -50,23 +50,23 @@ export function SystemStatus() {
   return (
     <section
       aria-labelledby="status-heading"
-      className="rounded-2xl border border-slate/15 bg-surface p-6 shadow-sm"
+      className="rounded-2xl border border-line bg-surface p-6 shadow-sm"
     >
       <div className="flex items-center justify-between gap-4">
-        <h2 id="status-heading" className="text-lg font-semibold text-slate">
+        <h2 id="status-heading" className="text-lg font-semibold text-ink">
           System status
         </h2>
         <button
           type="button"
           onClick={load}
-          className="rounded-full bg-slate px-4 py-1.5 text-sm font-medium text-mint transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine"
+          className="rounded-full bg-slate-700 px-4 py-1.5 text-sm font-medium text-mint-100 transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wine-500"
         >
           Re-check
         </button>
       </div>
 
       <div className="mt-5" aria-live="polite">
-        {state.kind === "loading" && <p className="text-muted">Checking…</p>}
+        {state.kind === "loading" && <p className="text-ink-soft">Checking…</p>}
 
         {state.kind === "unreachable" && (
           <StatusRow label="Backend API" ok={false} detail={state.message} />
@@ -107,17 +107,17 @@ function databaseDetail(check: Check): string {
 function StatusRow({ label, ok, detail }: { label: string; ok: boolean; detail: string }) {
   return (
     <li
-      className={`flex items-start gap-3 rounded-xl px-4 py-3 ${ok ? "bg-mint" : "bg-blush"}`}
+      className={`flex items-start gap-3 rounded-xl px-4 py-3 ${ok ? "bg-mint-100" : "bg-blush-100"}`}
     >
       <span
         aria-hidden
-        className={`mt-1.5 size-2.5 shrink-0 rounded-full ${ok ? "bg-ok" : "bg-fail"}`}
+        className={`mt-1.5 size-2.5 shrink-0 rounded-full ${ok ? "bg-success" : "bg-danger"}`}
       />
       <div className="flex flex-col">
-        <span className="font-medium text-slate">
+        <span className="font-medium text-ink">
           {label} <span className="sr-only">{ok ? "OK" : "problem"}</span>
         </span>
-        <span className={`text-sm ${ok ? "text-slate" : "text-wine"}`}>{detail}</span>
+        <span className={`text-sm ${ok ? "text-ink" : "text-wine-700"}`}>{detail}</span>
       </div>
     </li>
   );

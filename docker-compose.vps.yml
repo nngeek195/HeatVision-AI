@@ -1,0 +1,69 @@
+# HeatVision AI on a single VPS (see VPS_GUIDE.md).
+#   docker compose -f docker-compose.vps.yml up -d --build
+#
+# One domain serves everything over HTTPS (Caddy gets the certificate automatically):
+#   https://SITE_DOMAIN/            -> frontend (Next.js)
+#   https://SITE_DOMAIN/api/*, /health* -> backend (FastAPI)
+# Only Caddy is reachable from the internet (ports 80/443). Secrets come from .env on the server.
+# SITE_DOMAIN must be set in .env, e.g. SITE_DOMAIN=heat.example.org (or 203-0-113-5.sslip.io).
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data          # HTTPS certificates: keep this volume
+      - caddy_config:/config
+    networks:
+      web:
+        ipv4_address: 172.30.0.10  # fixed, so the backend trusts only Caddy's X-Forwarded-For
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      APP_ENV: production
+      CORS_ORIGINS: '["https://${SITE_DOMAIN}"]'
+      ALLOWED_HOSTS: '["${SITE_DOMAIN}", "127.0.0.1"]'   # 127.0.0.1: the container's own health check
+      TRUSTED_PROXIES: '["172.30.0.10"]'
+      RAW_API_ENABLED: "false"
+    volumes:
+      - reports:/app/backend/outputs/reports
+    networks:
+      - web
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: https://${SITE_DOMAIN}
+    networks:
+      - web
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+networks:
+  web:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  reports:
+  caddy_data:
+  caddy_config:

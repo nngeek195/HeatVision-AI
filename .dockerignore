@@ -1,0 +1,16 @@
+# Keep secrets, local environments and bulky/generated files out of image build contexts.
+.env
+.env.*
+!.env.example
+**/.venv
+**/node_modules
+**/.next
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+backend/outputs
+evaluation
+.git
+.github
+.claude
+*.log

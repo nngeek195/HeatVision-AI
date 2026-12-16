@@ -25,3 +25,4 @@ evaluation/api/temperature-api-quickstart/
 
 # Local editor / tool settings
 .claude/settings.local.json
+test.py

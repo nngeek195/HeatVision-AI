@@ -1,0 +1,18 @@
+# Backend lint configuration (Phase 6). Run: .venv/bin/ruff check app tests scripts
+line-length = 130
+target-version = "py312"
+extend-exclude = [".venv", "outputs"]
+
+[lint]
+# E/W: style errors, F: pyflakes, B: likely bugs, S: security (bandit rules)
+select = ["E", "F", "W", "B", "S"]
+ignore = [
+    "E731",  # small lambdas used as formatters are intentional
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "B011", "S311"]  # asserts, dummy credentials, seeded test noise
+# One-off live-test scripts are kept exactly as they were run (they are part of the test record).
+"scripts/**" = ["S101", "E501", "E702", "B905", "B023"]
+# Dense, declarative PDF layout (tables/paragraph lists); wrapping would hurt readability.
+"app/reports/service.py" = ["E501"]

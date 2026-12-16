@@ -1,0 +1,396 @@
+{
+  "runs": {
+    "env-phoenix": {
+      "run_at_utc": "2026-12-16T02:32:08.810438+00:00",
+      "http_status": 202,
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 10.4,
+      "cached": false,
+      "anchor": {
+        "tile": [
+          -112.07457,
+          33.44818,
+          -112.07349,
+          33.4491
+        ],
+        "tile_centre": {
+          "latitude": 33.44864,
+          "longitude": -112.07403
+        },
+        "temperature_c": 40.24,
+        "source": "tile daily maximum",
+        "date": "2025-07-15",
+        "map_cache_key": "67f291147e0e9f429c4dfed6b7fc3c13d5b44e7334b31cf0ff1f4689333d071f"
+      },
+      "metadata": {
+        "timezone": "America/Phoenix",
+        "time_range": {
+          "end": "2025-07-15T23:00:00-07:00",
+          "count": 24,
+          "start": "2025-07-15T00:00:00-07:00",
+          "interval": "1h"
+        },
+        "timezone_offset_hours": -7
+      },
+      "parameters_returned": [
+        "air_quality:idx",
+        "air_quality_no2:idx",
+        "air_quality_o3:idx",
+        "air_quality_pm10:idx",
+        "air_quality_pm2p5:idx",
+        "air_quality_so2:idx",
+        "apparent_temperature_celsius",
+        "aqi_us_co",
+        "cloud_cover_octas",
+        "co2_ppm",
+        "heat_index_celsius",
+        "methane_ppb",
+        "precipitation_mm",
+        "relative_humidity_percent",
+        "wet_bulb_temperature_celsius"
+      ],
+      "all_null_parameters": [],
+      "apparent_temperature": {
+        "min": 28.9,
+        "max": 42.5,
+        "hour_of_max": 13
+      },
+      "relative_humidity_range": [
+        19.3,
+        34.6
+      ],
+      "cloud_cover_range": [
+        0,
+        8
+      ],
+      "air_quality_idx_range": [
+        58.3,
+        84.1
+      ],
+      "solar_irradiance": {
+        "dhi": 85.64,
+        "dni": 691.61,
+        "ghi": 577.11
+      }
+    },
+    "env-houston-hot": {
+      "run_at_utc": "2026-12-16T02:32:26.709563+00:00",
+      "http_status": 202,
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 10.4,
+      "cached": false,
+      "anchor": {
+        "tile": [
+          -95.35111,
+          29.72948,
+          -95.35006,
+          29.7304
+        ],
+        "tile_centre": {
+          "latitude": 29.72994,
+          "longitude": -95.350585
+        },
+        "temperature_c": 36.77,
+        "source": "tile daily maximum",
+        "date": "2025-07-15",
+        "map_cache_key": "61462380edccd01e7416a8f49fc018e65294207c00d36d68f6dce6b9c64f3536"
+      },
+      "metadata": {
+        "timezone": "America/Chicago",
+        "time_range": {
+          "end": "2025-07-15T23:00:00-05:00",
+          "count": 24,
+          "start": "2025-07-15T00:00:00-05:00",
+          "interval": "1h"
+        },
+        "timezone_offset_hours": -5
+      },
+      "parameters_returned": [
+        "air_quality:idx",
+        "air_quality_no2:idx",
+        "air_quality_o3:idx",
+        "air_quality_pm10:idx",
+        "air_quality_pm2p5:idx",
+        "air_quality_so2:idx",
+        "apparent_temperature_celsius",
+        "aqi_us_co",
+        "cloud_cover_octas",
+        "co2_ppm",
+        "heat_index_celsius",
+        "methane_ppb",
+        "precipitation_mm",
+        "relative_humidity_percent",
+        "wet_bulb_temperature_celsius"
+      ],
+      "all_null_parameters": [],
+      "apparent_temperature": {
+        "min": 30.5,
+        "max": 39.2,
+        "hour_of_max": 13
+      },
+      "relative_humidity_range": [
+        63.0,
+        93.3
+      ],
+      "cloud_cover_range": [
+        0,
+        5
+      ],
+      "air_quality_idx_range": [
+        44.7,
+        55.8
+      ],
+      "solar_irradiance": {
+        "dhi": 127.43,
+        "dni": 520.67,
+        "ghi": 520.93
+      },
+      "hotspot": {
+        "rank": 1,
+        "n_tiles": 366,
+        "mean": 36.76,
+        "difference_from_area_mean": 0.97
+      }
+    },
+    "exceedance-phoenix": {
+      "run_at_utc": "2026-12-16T02:33:12.712717+00:00",
+      "http_status": 202,
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 41.8,
+      "cache_key": "834e5ed05207719464626e1edddefd7251345370d83c8453896fd588fdd685a1",
+      "n_tiles": 6281,
+      "fields": [
+        "value"
+      ],
+      "units": "hour",
+      "stats": {
+        "max": 149,
+        "min": 110,
+        "mean": 138.82884890940932,
+        "units": "hour",
+        "n_cells": 6281,
+        "analytic_type": "exceedance"
+      },
+      "field_ranges": {
+        "value": {
+          "min": 110.0,
+          "mean": 138.829,
+          "max": 149.0
+        }
+      }
+    },
+    "persistence-phoenix": {
+      "run_at_utc": "2026-12-16T02:33:53.423326+00:00",
+      "http_status": 202,
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 37.5,
+      "cache_key": "9fe0fad7cffdb671c2e92b83112b35dbf047633c37432470a6ab706c0d0cbdbc",
+      "n_tiles": 6281,
+      "fields": [
+        "value"
+      ],
+      "units": "hour",
+      "stats": {
+        "max": 11,
+        "min": 10,
+        "mean": 10.956535583505811,
+        "units": "hour",
+        "n_cells": 6281,
+        "analytic_type": "persistence"
+      },
+      "field_ranges": {
+        "value": {
+          "min": 10.0,
+          "mean": 10.957,
+          "max": 11.0
+        }
+      }
+    },
+    "phoenix-2024": {
+      "run_at_utc": "2026-12-16T02:51:42.535150+00:00",
+      "http_status": 202,
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 28.2,
+      "cache_key": "93346f16501d3a1391ae1b7bfd1f50351ae764d9ef37fdfae8b5d9545a6d7f25",
+      "n_tiles": 6281,
+      "fields": [
+        "average_temperature",
+        "min_temperature",
+        "max_temperature"
+      ],
+      "units": "\u00b0C",
+      "stats": {
+        "temperature_stats": {
+          "mean": 36.07329409329724,
+          "maximum": 36.6438,
+          "minimum": 35.3506,
+          "standard_deviation": 0.26525487069699794
+        }
+      },
+      "field_ranges": {
+        "average_temperature": {
+          "min": 35.35,
+          "mean": 36.073,
+          "max": 36.64
+        },
+        "min_temperature": {
+          "min": 28.2,
+          "mean": 29.658,
+          "max": 32.54
+        },
+        "max_temperature": {
+          "min": 40.25,
+          "mean": 40.469,
+          "max": 40.62
+        }
+      }
+    },
+    "range-phoenix": {
+      "run_at_utc": "2026-12-16T02:52:43.005602+00:00",
+      "http_status": 202,
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 56.8,
+      "cache_key": "7928802478f8ffec123122c544ed74ffafa7464c8d98775bf5a7790c012e366c",
+      "n_tiles": 6281,
+      "fields": [
+        "average_temperature",
+        "min_temperature",
+        "max_temperature"
+      ],
+      "units": "\u00b0C",
+      "stats": {
+        "temperature_stats": {
+          "mean": 36.41480993472377,
+          "maximum": 36.5646,
+          "minimum": 36.0071,
+          "standard_deviation": 0.09450500905074
+        }
+      },
+      "field_ranges": {
+        "average_temperature": {
+          "min": 36.01,
+          "mean": 36.415,
+          "max": 36.56
+        },
+        "min_temperature": {
+          "min": 23.76,
+          "mean": 24.71,
+          "max": 25.42
+        },
+        "max_temperature": {
+          "min": 42.54,
+          "mean": 42.819,
+          "max": 42.88
+        }
+      }
+    },
+    "env-vegas-hot": {
+      "run_at_utc": "2026-12-16T02:52:55.819345+00:00",
+      "http_status": 202,
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 10.1,
+      "cached": false,
+      "anchor": {
+        "tile": [
+          -115.10088,
+          36.1505,
+          -115.09975,
+          36.15142
+        ],
+        "tile_centre": {
+          "latitude": 36.15096,
+          "longitude": -115.100315
+        },
+        "temperature_c": 41.36,
+        "source": "tile daily maximum",
+        "date": "2025-07-15",
+        "map_cache_key": "22c4d962f67509f50a8a688c17b2803b018d9ed39ea1bce841243724b20f4131"
+      },
+      "metadata": {
+        "timezone": "America/Los_Angeles",
+        "time_range": {
+          "end": "2025-07-15T23:00:00-07:00",
+          "count": 24,
+          "start": "2025-07-15T00:00:00-07:00",
+          "interval": "1h"
+        },
+        "timezone_offset_hours": -7
+      },
+      "parameters_returned": [
+        "air_quality:idx",
+        "air_quality_no2:idx",
+        "air_quality_o3:idx",
+        "air_quality_pm10:idx",
+        "air_quality_pm2p5:idx",
+        "air_quality_so2:idx",
+        "apparent_temperature_celsius",
+        "aqi_us_co",
+        "cloud_cover_octas",
+        "co2_ppm",
+        "heat_index_celsius",
+        "methane_ppb",
+        "precipitation_mm",
+        "relative_humidity_percent",
+        "wet_bulb_temperature_celsius"
+      ],
+      "all_null_parameters": [],
+      "apparent_temperature": {
+        "min": 28.1,
+        "max": 42.2,
+        "hour_of_max": 13
+      },
+      "relative_humidity_range": [
+        8.9,
+        27.2
+      ],
+      "cloud_cover_range": [
+        0,
+        2
+      ],
+      "air_quality_idx_range": [
+        39.9,
+        115.1
+      ],
+      "solar_irradiance": {
+        "dhi": 89.61,
+        "dni": 705.08,
+        "ghi": 585.57
+      },
+      "hotspot": {
+        "rank": 1,
+        "n_tiles": 455,
+        "mean": 37.69,
+        "difference_from_area_mean": 0.43
+      }
+    }
+  },
+  "credit_log": [
+    {
+      "steps": [
+        "env-phoenix",
+        "env-houston-hot",
+        "exceedance-phoenix",
+        "persistence-phoenix",
+        "phoenix-2024"
+      ],
+      "credits_spent": 18460,
+      "credits_used_after": 50900
+    },
+    {
+      "steps": [
+        "phoenix-2024",
+        "range-phoenix",
+        "env-vegas-hot"
+      ],
+      "credits_spent": 11340,
+      "credits_used_after": 66460
+    }
+  ]
+}
