@@ -10,6 +10,14 @@ GET  /api/jobs/{job_id}            -> job status, and the result once completed
 GET  /api/credits                  -> plan and credit balance (no subscription identifiers)
 
 `include_result=false` omits the full FortyGuard result (a summary is always included).
+
+Raw-data restrictions (Phase 6, owner decision 2026-12-16; FortyGuard terms forbid a public
+pass-through API or bulk redistribution):
+- POST /api/heatmap and POST /api/environment (arbitrary polygon / temperature) answer 404
+  unless RAW_API_ENABLED=true (off by default; for development scripts only).
+- Raw FortyGuard *heatmap* responses are never returned by job or area routes (summary only);
+  the map uses the compact tile route, which is rate-limited per IP. Environmental results
+  (one point's hourly series, shown in the Conditions charts) are still returned.
 """
 
 from __future__ import annotations
@@ -28,13 +36,28 @@ from app.integrations.fortyguard.models import EnvironmentRequest, HeatmapReques
 from app.services.areas import AreaHeatmapRequest
 from app.services.credit_guard import BudgetExceeded, CreditGuard
 from app.services.jobs import JobService
-from app.services.rate_limit import RateLimited
+from app.services.rate_limit import RateLimited, SlidingWindowLimiter
 from app.services.tiles import COMPACT_CACHE, compact_heatmap
 from app.storage.supabase import SupabaseError
 
 router = APIRouter(prefix="/api", tags=["fortyguard"])
+# Raw pass-through routes: only registered when RAW_API_ENABLED=true (see main.create_app),
+# so in production they do not exist at all (404, absent from the API schema).
+raw_router = APIRouter(prefix="/api", tags=["fortyguard-raw"])
 _CACHE_KEY_RE = re.compile(r"^[0-9a-f]{64}$")
 _compact_cache = COMPACT_CACHE
+_tiles_limit = SlidingWindowLimiter(limit=60, window_s=600)  # map views; blocks bulk scraping
+
+
+def _raw_enabled(request: Request) -> bool:
+    return bool(getattr(request.app.state, "raw_api_enabled", False))
+
+
+def _public(request: Request, envelope):
+    """Withhold raw FortyGuard heatmap responses unless raw mode is on (summary stays)."""
+    if isinstance(envelope, dict) and envelope.get("endpoint") == "/v1/heatmap" and not _raw_enabled(request):
+        envelope["result"] = None
+    return envelope
 
 
 def _services(request: Request) -> tuple[JobService, CreditGuard]:
@@ -67,13 +90,13 @@ async def _submit(request: Request, response: Response, endpoint: str, payload: 
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Storage is unavailable.") from exc
     if envelope["status"] != "completed":
         response.status_code = status.HTTP_202_ACCEPTED
-    return envelope
+    return _public(request, envelope)
 
 
-@router.post("/heatmap")
+@raw_router.post("/heatmap")
 async def create_heatmap(body: HeatmapRequest, request: Request, response: Response,
                          include_result: bool = True):
-    """Temperature tiles over a US polygon (FortyGuard `POST /v1/heatmap`)."""
+    """Temperature tiles over a US polygon (FortyGuard `POST /v1/heatmap`). Development only."""
     return await _submit(request, response, "/v1/heatmap", body.to_payload(), body.cache_key(),
                          include_result)
 
@@ -130,6 +153,11 @@ async def load_compact(request: Request, cache_key: str) -> dict:
 @router.get("/heatmap/{cache_key}/tiles")
 async def heatmap_tiles(cache_key: str, request: Request):
     """Compact tile grid of a stored heatmap. Free: served from our cache only."""
+    try:
+        _tiles_limit.check_and_record(client_ip(request))
+    except RateLimited as exc:
+        return JSONResponse(status_code=429, headers={"Retry-After": str(exc.retry_after_s)},
+                            content={"error": "rate_limited", "detail": str(exc)})
     return await load_compact(request, cache_key)
 
 
@@ -151,10 +179,10 @@ async def showcase(request: Request):
     return [{**a, "cached": a["cache_key"] in cached} for a in areas]
 
 
-@router.post("/environment")
+@raw_router.post("/environment")
 async def environmental_parameters(body: EnvironmentRequest, request: Request, response: Response,
                                    include_result: bool = True):
-    """Environmental parameters at a US point (FortyGuard `POST /v1/env_params`)."""
+    """Environmental parameters at a US point (FortyGuard `POST /v1/env_params`). Development only."""
     return await _submit(request, response, "/v1/env_params", body.to_payload(), body.cache_key(),
                          include_result)
 
@@ -168,7 +196,7 @@ async def get_job(job_id: uuid.UUID, request: Request, include_result: bool = Tr
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Storage is unavailable.") from exc
     if envelope is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Job not found.")
-    return envelope
+    return _public(request, envelope)
 
 
 @router.get("/credits")

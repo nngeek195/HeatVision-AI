@@ -55,6 +55,7 @@ Backend (server-only; set in the host's secret store, **never** in the frontend)
 | `LIVE_JOBS_PER_IP_PER_HOUR` | optional | `12` | New paid jobs per visitor per hour |
 | `REPORT_RETENTION_DAYS`, `REPORT_MAX_TOTAL_MB` | optional | `7`, `500` | PDF clean-up |
 | `MAX_REQUEST_BYTES` | optional | `512000` | Request body limit (413 above it) |
+| `RAW_API_ENABLED` | **must stay unset/false** | `false` | Raw FortyGuard pass-through routes and raw heatmap responses. Development scripts only; enabling it in public would breach FortyGuard's "no pass-through API" term |
 
 Frontend (build time):
 
@@ -102,7 +103,7 @@ docker build -f frontend/Dockerfile --build-arg NEXT_PUBLIC_API_BASE_URL=https:/
 | Readiness | `GET /health/ready` (config + Supabase; cached 15 s) |
 | Credits | `GET /api/credits` and FortyGuard's usage report. The ledger matched FortyGuard exactly in every live test |
 | Logs | Backend logs to stdout. Provider errors (e.g. Qwen billing) appear there, **not** in the browser |
-| Abuse limits | Paid jobs: daily cap, reserve floor, per-IP hourly limit. Chat: 20 requests / 10 min / IP. Reports: 10 / 10 min / IP. Place search: 30 / min / IP. Body ≤ 512 KB |
+| Abuse limits | Map tiles: 60 / 10 min / IP. Paid jobs: daily cap, reserve floor, per-IP hourly limit. Chat: 20 requests / 10 min / IP. Reports: 10 / 10 min / IP. Place search: 30 / min / IP. Body ≤ 512 KB |
 | Key rotation | Replace a key in the host's secret store and restart the backend. Nothing is cached in the images |
 | CI | `.github/workflows/ci.yml`: lint, tests, type check, build, dependency audits, image builds. No secrets |
 
@@ -115,7 +116,7 @@ docker build -f frontend/Dockerfile --build-arg NEXT_PUBLIC_API_BASE_URL=https:/
       assistant check.
 - [ ] Credit policy agreed for the public: `CREDIT_DAILY_CAP`, `CREDIT_MIN_RESERVE` and
       `LIVE_JOBS_PER_IP_PER_HOUR`. The credits are a one-time allowance expiring 2027-01-14.
-- [ ] `APP_ENV=production`, `CORS_ORIGINS`, `ALLOWED_HOSTS` and `TRUSTED_PROXIES` set for the real domains.
+- [ ] `APP_ENV=production`, `CORS_ORIGINS`, `ALLOWED_HOSTS` and `TRUSTED_PROXIES` set for the real domains. `RAW_API_ENABLED` **not** set.
 - [ ] HTTPS on both domains. Persistent disk mounted for reports.
 - [ ] Supabase migrations applied; `/health/ready` is 200.
 - [ ] Attribution visible: FortyGuard, OpenFreeMap / OpenMapTiles / OpenStreetMap, Nominatim. Nominatim's

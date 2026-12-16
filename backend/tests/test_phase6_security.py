@@ -133,3 +133,66 @@ def test_assistant_style_malformed_key_is_not_looked_up():
 
     svc = ReportService(Jobs(), None)
     assert asyncio.run(svc.compact("abc&select=*")) is None
+
+
+# ------------------------------------------------- raw-data restrictions (owner decision)
+
+from tests.fakes import FakeStore, ScriptedFortyGuard, make_client as make_fg_client  # noqa: E402
+from tests.test_api import BODY, wait_completed  # noqa: E402
+
+
+@pytest.fixture
+def public_api(monkeypatch):
+    """The data API with RAW_API_ENABLED left at its default (off), as in production."""
+    from app.services.credit_guard import CreditGuard
+    from app.services.jobs import JobService
+    settings = make_settings(fortyguard_poll_interval_s=0, live_jobs_per_ip_per_hour=50)
+    assert settings.raw_api_enabled is False
+    monkeypatch.setattr(main, "get_settings", lambda: settings)
+    fg, store = ScriptedFortyGuard(), FakeStore()
+
+    def fake_build(app, _s, _http):
+        client, _ = make_fg_client(fg)
+        app.state.credit_guard = CreditGuard(store, client, settings)
+        app.state.jobs = JobService(store, client, app.state.credit_guard, settings)
+
+    monkeypatch.setattr(main, "build_services", fake_build)
+    with TestClient(main.create_app()) as client:
+        yield client, fg, store
+
+
+def test_raw_pass_through_routes_are_off_by_default(public_api):
+    client, fg, _ = public_api
+    assert client.post("/api/heatmap", json=BODY).status_code == 404
+    env = {"latitude": 33.45, "longitude": -112.07, "temperature": 40,
+           "date_time": {"start_date": "2025-07-15", "filter_type": 3}}
+    assert client.post("/api/environment", json=env).status_code == 404
+    assert fg.calls == []
+
+
+def test_raw_heatmap_response_is_withheld_but_summary_kept(public_api):
+    client, fg, _ = public_api
+    area = {"latitude": 33.4484, "longitude": -112.074, "size_km": 8,
+            "date_time": {"start_date": "2025-07-15", "filter_type": 3}}
+    first = client.post("/api/heatmap/area?include_result=true", json=area)
+    assert first.status_code == 202
+    done = wait_completed(client, first.json()["job_id"])  # polls /api/jobs/{id} (include_result defaults to true)
+    assert done["status"] == "completed" and done["result"] is None and done["summary"]["n_tiles"] >= 1
+    again = client.post("/api/heatmap/area?include_result=true", json=area).json()
+    assert again["cached"] is True and again["result"] is None
+    assert client.get(f"/api/heatmap/{done['cache_key']}/tiles").status_code == 200  # the map still works
+
+
+def test_tiles_route_is_rate_limited(public_api, monkeypatch):
+    from app.api import fortyguard
+    from app.services.rate_limit import SlidingWindowLimiter
+    monkeypatch.setattr(fortyguard, "_tiles_limit", SlidingWindowLimiter(limit=2, window_s=600))
+    client, *_ = public_api
+    codes = [client.get(f"/api/heatmap/{'a' * 64}/tiles").status_code for _ in range(3)]
+    assert codes[:2] == [404, 404] and codes[2] == 429
+
+
+def test_raw_routes_do_not_exist_even_for_invalid_bodies(public_api):
+    client, *_ = public_api
+    assert client.post("/api/heatmap", json={}).status_code == 404       # not 422: no schema leak
+    assert client.post("/api/environment", json={}).status_code == 404

@@ -115,8 +115,11 @@ def create_app() -> FastAPI:
         log.exception("Unhandled error on %s %s", request.method, request.url.path)
         return JSONResponse(status_code=500, content={"error": "internal", "detail": "Internal server error."})
 
+    app.state.raw_api_enabled = settings.raw_api_enabled
     app.include_router(health.router)
     app.include_router(fortyguard.router)
+    if settings.raw_api_enabled:  # development scripts only; off in production (FortyGuard terms)
+        app.include_router(fortyguard.raw_router)
     app.include_router(places.router)
     app.include_router(analytics.router)
     app.include_router(reports.router)

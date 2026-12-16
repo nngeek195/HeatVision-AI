@@ -210,7 +210,6 @@ export const api = {
     request<EnvDryRun>(`/api/heatmap/${cacheKey}/environment?dry_run=true`, { method: "POST", body: JSON.stringify(point) }),
   environment: (cacheKey: string, point: { latitude: number; longitude: number }) =>
     request<EnvEnvelope>(`/api/heatmap/${cacheKey}/environment`, { method: "POST", body: JSON.stringify(point) }),
-  jobWithResult: <T>(id: string) => request<T>(`/api/jobs/${id}`),
   related: (cacheKey: string) => request<RelatedMap[]>(`/api/heatmap/${cacheKey}/related`),
   compare: (a: string, b: string, field: string) =>
     request<Comparison>(`/api/compare?a=${a}&b=${b}&field=${encodeURIComponent(field)}`),

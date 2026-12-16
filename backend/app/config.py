@@ -35,6 +35,9 @@ class Settings(BaseSettings):
     report_retention_days: float = 7.0                    # generated PDFs are deleted after this age
     report_max_total_mb: float = 500.0                    # and the oldest go first above this total
     readiness_cache_s: float = 15.0                       # /health/ready hits Supabase 3×; throttle it
+    # Raw FortyGuard pass-through routes and raw heatmap responses (FortyGuard terms: no public
+    # pass-through API). OFF by default; enable only locally for development scripts.
+    raw_api_enabled: bool = False
 
     # --- FortyGuard
     fortyguard_api_key: SecretStr | None = None

@@ -7,9 +7,9 @@ A public urban temperature intelligence platform for exploring urban heat, envir
 | Item | Status |
 |---|---|
 | Project | HeatVision AI |
-| Development status | Phase 6 implemented and tested. **Not deployed.** Live AI answers still unverified (Qwen account blocked, Known Issue 34) |
-| Current phase | Phase 6 — Quality, Security and Deployment Preparation (**implemented; waiting for review**) |
-| Current approval | Phases 0–5 approved. Phase 6 plan approved 2026-12-16 with the recommended options. Phase 6 completion: **pending** |
+| Development status | All planned phases (0–6) complete and approved. Raw-data routes restricted (owner decision). **Not deployed.** Live AI answers still unverified (Qwen account blocked, Known Issue 34) |
+| Current phase | Post-Phase 6: raw-data restriction implemented; **waiting for review** |
+| Current approval | Phases 0–6 approved (Phase 6 completion approved 2026-12-16: "yes approved, restrict the raw-data routes") |
 | Next phase | All planned phases are done. Next: owner review, the [pre-launch checklist](DEPLOYMENT.md#7-pre-launch-checklist), and a separate explicit approval before any public deployment |
 
 ## Product Vision
@@ -810,7 +810,7 @@ Plan approved 2026-12-16: "yes approved, go ahead with phase 5", which covered m
 
 ### Phase 6 (formerly Phase 7) — Quality, Security, and Deployment Preparation
 
-**Status:** **Implemented and tested; waiting for review (2026-12-16).** Plan approved: "yes approved, use recommended options and go ahead". The options chosen were host-neutral Docker images plus a guide, a CI workflow, and a local commit on a new branch with no push. The user also noted the assistant is still unavailable, so the live Qwen check was skipped. **Credits spent: 0.** HeatVision was **not deployed**.
+**Status:** **Complete and approved (2026-12-16)**: "yes approved, restrict the raw-data routes". The raw-data restriction was implemented after that approval (see below). Plan approved: "yes approved, use recommended options and go ahead". The options chosen were host-neutral Docker images plus a guide, a CI workflow, and a local commit on a new branch with no push. The user also noted the assistant is still unavailable, so the live Qwen check was skipped. **Credits spent: 0.** HeatVision was **not deployed**.
 
 #### Implementation record
 
@@ -875,6 +875,18 @@ Plan approved 2026-12-16: "yes approved, go ahead with phase 5", which covered m
 - Backend: `app/{main,config}.py`, `app/api/{health,chat,reports,places,fortyguard}.py`, `app/reports/{service,charts}.py`, `app/services/assistant.py`, `app/integrations/fortyguard/{client,models}.py`, `requirements-dev.txt`, `tests/conftest.py`
 - Frontend: `next.config.ts`, `components/{explorer,assistant/chat-panel,reports/reports-panel,ui/button}.tsx`, `lib/api.ts`
 - `.env.example`, `README.md`
+
+**Raw-data routes restricted (owner decision with the Phase 6 approval, 2026-12-16):**
+- New setting `RAW_API_ENABLED` (default **off**). When it is off:
+  - `POST /api/heatmap` (any polygon) and `POST /api/environment` (any point and temperature) **are not registered at all**. They return 404 even for invalid bodies, so their schema isn't revealed, and they are absent from the API schema.
+  - Raw FortyGuard **heatmap** responses are **never returned** by `GET /api/jobs/{id}` or `POST /api/heatmap/area`, whatever `include_result` says. Only the summary (tile count and statistics) is returned.
+  - The map keeps working through `GET /api/heatmap/{key}/tiles` (compact tiles), now limited to **60 requests per 10 minutes per IP** against bulk scraping.
+- Still returned: environmental results (one point's 24 hourly values for the Conditions charts), derived analysis, comparisons and PDF reports.
+- The frontend never used the raw routes. The unused `jobWithResult` helper was removed.
+- `backend/scripts/phase2_live_test.py` uses the raw route. It now needs `RAW_API_ENABLED=true` in a local `.env` (development only).
+- Tests: 4 new (raw routes absent with default settings, including for invalid bodies; raw heatmap withheld with the summary kept; tiles rate limit). The existing raw-route tests run with `raw_api_enabled=True`. One test moved to the public area route.
+- Live on the dev backend: both raw routes 404 and absent from `/openapi.json`. The area route gives `result: None` with summary 6,281 tiles. Tiles 200 (373 KB). Saved conditions still return 24 hours.
+- Browser (dev server): Phoenix Conditions charts loaded. The Over time period layer "Hours above 40 °C" (110–149 h) loaded.
 
 **Expected-outcome check:**
 
@@ -1275,7 +1287,7 @@ These need your input. **Recommended options are marked ★.**
 38. **The chat and report rate limiters are in-memory**, the same caveat as Known Issue 29.
 39. **(Not reproduced in Phase 6:** the production-container walkthrough generated a report with the map intact.) **Headless-browser observation:** in one walkthrough run the map canvas went blank after a report was generated. It was not reproduced in a dedicated re-run (no WebGL context loss; map intact with the Reports tab open). This is likely the software WebGL (SwiftShader) used in headless Chrome; to re-check in a real browser.
 40. **Slow container network on the development machine.** `npm ci` inside `docker build` timed out after about 8 minutes (`ETIMEDOUT`); pip downloads crawled. DNS and HTTPS from containers work, and host-network builds take about 90 s. Workaround: `docker build --network host` (noted in `docker-compose.yml`). This is local to this network; the Dockerfiles are unaffected.
-41. **Raw-data routes vs FortyGuard terms (owner decision before launch):** `POST /api/heatmap`, `GET /api/jobs/{id}` (full result) and `GET /api/heatmap/{key}/tiles` return FortyGuard tile data to anyone. They are credit- and rate-limited and needed for the map. Options include returning compact tiles only, dropping `include_result` for heatmaps, or disabling the raw polygon route in production.
+41. ~~Raw-data routes vs FortyGuard terms.~~ **Resolved 2026-12-16** (owner decision): raw routes are off by default and raw heatmap responses are withheld; tiles are rate-limited (see Phase 6). FortyGuard's written confirmation (Known Issue 11) is still needed. Original note: `POST /api/heatmap`, `GET /api/jobs/{id}` (full result) and `GET /api/heatmap/{key}/tiles` return FortyGuard tile data to anyone. They are credit- and rate-limited and needed for the map. Options include returning compact tiles only, dropping `include_result` for heatmaps, or disabling the raw polygon route in production.
 42. **The frontend CSP allows inline scripts** (`'unsafe-inline'`), which Next.js needs for statically prerendered pages without nonces. Nonces would require dynamic rendering of every page; `object-src 'none'`, `base-uri` and `frame-ancestors` are locked down.
 43. **The CI workflow has not run on GitHub yet** (it needs a push). Its steps pass locally.
 44. The frontend Docker image was built before the "temporarily unreachable" wording change. Rebuild it before any use (the next build or CI picks it up automatically).
@@ -1309,6 +1321,9 @@ These need your input. **Recommended options are marked ★.**
 | 2026-12-16 (P1) | Data API with secret key, before the SQL was run | `PGRST205 Could not find the table 'public.api_results' in the schema cache` (×3); key accepted (OpenAPI root 200, no paths). Diagnosed as "migration not yet applied". |
 | 2026-12-16 (P1) | User ran `001_init.sql` in the Supabase SQL Editor; status page reported by user | ✅ Backend API OK; Configuration OK; Database OK, "Connected · 1283.4 ms" |
 | 2026-12-16 (P1) | `check_supabase()` called directly | ✅ `ok: true`, `missing_tables: []`, 886.7 ms |
+| 2026-12-16 (P6+) | Raw-data restriction: `pytest -q`, `ruff` | First version answered 422 (not 404) for invalid bodies on the raw routes, because body validation runs before the route → routes now registered only when enabled. ✅ **145 passed**; ruff clean |
+| 2026-12-16 (P6+) | Live dev backend: raw routes, area result, tiles, saved conditions, OpenAPI | ✅ 404/404; `result: None` + summary; tiles 200; conditions 24 h; raw routes absent from schema |
+| 2026-12-16 (P6+) | Headless Chrome (dev): Phoenix Conditions + Over time period layer | ✅ both load; 0 console errors. The canvas rendered blank in this headless run again (Known Issue 39); legend and data present |
 | 2026-12-16 (P6) | Git history secret scan (every `.env` value vs `git log -p --all`) | ✅ No secret in history |
 | 2026-12-16 (P6) | `pytest -q` (final) | ✅ **141 passed** (16 new: headers dev/prod, docs off, 413 declared + streamed, host check, hidden 500 details, 7 client-IP cases, report clean-up, readiness cache, malformed key). First run: 3 failures from the readiness cache leaking between tests → reset in `conftest.py`. Streamed-body test first returned 400 (FastAPI turns body-read errors into 400) → middleware now answers 413 itself |
 | 2026-12-16 (P6) | `pytest -q` with `.env` moved aside (CI conditions) | ✅ 141 passed; `.env` restored |
@@ -1383,7 +1398,24 @@ These need your input. **Recommended options are marked ★.**
 
 ## Latest Checkpoint
 
-**Date:** 2026-12-16 (Phase 6 implemented)
+**Date:** 2026-12-16 (Phase 6 approved; raw-data routes restricted)
+
+**Completed:**
+- Raw pass-through routes off by default, and raw heatmap responses withheld.
+- Tiles rate-limited.
+- 145 backend and 26 frontend tests pass. Committed on the local branch `phases-1-6` (not pushed).
+
+**Open:**
+- Qwen access (Known Issue 34).
+- FortyGuard written public-use confirmation (Known Issue 11).
+- CI's first run on GitHub (Known Issue 43).
+- Rebuild the frontend image (Known Issue 44).
+
+**Waiting for:** The user's review. **No deployment or push without explicit approval.**
+
+---
+
+*Previous checkpoint (2026-12-16, Phase 6 implemented):*
 
 **Completed:**
 - Backend and frontend security hardening.

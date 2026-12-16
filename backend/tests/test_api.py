@@ -15,7 +15,8 @@ BODY = {"aoi": polygon(), "date_time": DT}
 
 @pytest.fixture
 def api(monkeypatch):
-    settings = make_settings(fortyguard_poll_interval_s=0, live_jobs_per_ip_per_hour=50)
+    settings = make_settings(fortyguard_poll_interval_s=0, live_jobs_per_ip_per_hour=50,
+                             raw_api_enabled=True)  # most tests exercise the raw routes
     monkeypatch.setattr(main, "get_settings", lambda: settings)
     fg = ScriptedFortyGuard()
     store = FakeStore()
@@ -100,5 +101,7 @@ def test_services_unavailable_when_not_configured(monkeypatch):
     settings = make_settings(supabase_secret_key=None)
     monkeypatch.setattr(main, "get_settings", lambda: settings)
     with TestClient(main.create_app()) as client:
-        assert client.post("/api/heatmap", json=BODY).status_code == 503
+        area = {"latitude": 33.4484, "longitude": -112.074, "size_km": 8,
+                "date_time": {"start_date": "2025-07-15", "filter_type": 3}}
+        assert client.post("/api/heatmap/area", json=area).status_code == 503
         assert client.get("/api/credits").status_code == 503
