@@ -23,6 +23,7 @@ from pydantic import ValidationError
 from app.integrations.fortyguard.models import EnvironmentRequest, utc_today
 from app.integrations.fortyguard_mcp import FortyGuardMcp, McpError
 from app.integrations.geocoding import Geocoder, GeocodingError
+from app.integrations.claude import ClaudeClient
 from app.integrations.qwen import QwenClient
 from app.reports.service import ReportParams, ReportService
 from app.services import analysis
@@ -136,7 +137,7 @@ def _stats(compact: dict) -> dict:
 
 
 class Assistant:
-    def __init__(self, qwen: QwenClient, geocoder: Geocoder, jobs: JobService, guard: CreditGuard,
+    def __init__(self, qwen: QwenClient | ClaudeClient, geocoder: Geocoder, jobs: JobService, guard: CreditGuard,
                  reports: ReportService, mcp: FortyGuardMcp | None) -> None:
         self._qwen = qwen
         self._geo = geocoder
@@ -162,7 +163,10 @@ class Assistant:
             if not calls:
                 return {"reply": (msg.get("content") or "").strip() or "Sorry, I could not produce an answer.",
                         "actions": actions, "tools_used": tools_used, "tokens": usage_total}
-            messages.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls})
+            turn = {"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls}
+            if msg.get("_provider_content"):  # Claude: replay the raw blocks (incl. thinking) unchanged
+                turn["_provider_content"] = msg["_provider_content"]
+            messages.append(turn)
             for call in calls:
                 name = call.get("function", {}).get("name", "")
                 try:

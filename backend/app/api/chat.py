@@ -70,7 +70,7 @@ async def chat(body: ChatRequest, request: Request):
         return await assistant.chat([m.model_dump() for m in body.messages], _clean_context(body.context))
     except QwenError as exc:
         # Provider details (billing, quota, keys) stay in the server log, not in the browser.
-        log.warning("Qwen request failed: %s", exc)
+        log.warning("AI model request failed: %s", exc)
         raise HTTPException(status.HTTP_502_BAD_GATEWAY,
                             "The AI assistant is temporarily unavailable. Maps, analysis and reports still work.") from exc
     except SupabaseError as exc:

@@ -7,8 +7,8 @@ A public urban temperature intelligence platform for exploring urban heat, envir
 | Item | Status |
 |---|---|
 | Project | HeatVision AI |
-| Development status | All planned phases (0–6) complete and approved. Raw-data routes restricted (owner decision). **Not deployed.** Live AI answers still unverified (Qwen account blocked, Known Issue 34) |
-| Current phase | Post-Phase 6: raw-data restriction implemented; **waiting for review** |
+| Development status | All planned phases (0–6) complete and approved. Raw-data routes restricted (owner decision). **Not deployed.** AI assistant now runs on **Claude** (`claude-opus-5-5`), verified live |
+| Current phase | Post-Phase 6: assistant switched from Qwen to Claude (user request); **waiting for review** |
 | Current approval | Phases 0–6 approved (Phase 6 completion approved 2026-12-16: "yes approved, restrict the raw-data routes") |
 | Next phase | All planned phases are done. Next: owner review, the [pre-launch checklist](DEPLOYMENT.md#7-pre-launch-checklist), and a separate explicit approval before any public deployment |
 
@@ -91,7 +91,7 @@ Proposed in Phase 0, approved with Phase 0 on 2026-12-15. Rows marked *In use* w
 | Storage | **Supabase (managed PostgreSQL)** for result cache, job tracking and credit ledger. The backend reaches it through the Supabase **Data API over HTTPS** with the secret key (see D11) | **In use.** Tables created 2026-12-16 |
 | Spatial maths | Shapely (server-side, small tile sets) | Proposed |
 | PDF and report charts | ReportLab 5.1 (layout, tables) + matplotlib 3.11 (charts, map images, `Agg` backend) | **In use** (Phase 5) |
-| AI model | Qwen (`qwen4-35b-a3b`) via OpenAI-compatible endpoint | **Verified 2026-12-15** (listed, chat + tool calling work) |
+| AI model | **Claude `claude-opus-5-5`** via the official `anthropic` SDK (Messages API); Qwen (`qwen4-35b-a3b`, OpenAI-compatible) kept as an alternative | Claude **verified live 2026-12-16** (tool loop, grounded answers). Qwen verified 2026-12-15, then blocked (`Arrearage`) |
 | Redis / PostGIS | Not proposed for now (not justified yet) | Deferred |
 | Containers | Docker images (`python:3.12-slim-bookworm`, `node:20-alpine`, non-root) + `docker-compose.yml` for a production-like local run | **In use** (Phase 6) |
 | CI | GitHub Actions (`.github/workflows/ci.yml`): lint, tests, types, build, audits, image builds; no secrets | **Added** (Phase 6); runs on push |
@@ -1231,6 +1231,7 @@ Source: `backend/scripts/mcp_discover.py` (read-only `initialize` + `tools/list`
 | D22 | `X-Forwarded-For` honoured only from configured proxies, read right to left; uvicorn's own proxy handling is off | Prevents IP spoofing to dodge limits, and stops everyone sharing the proxy's limit. |
 | D23 | Strict CSP/HSTS on the API only in production | `/docs` (Swagger UI) needs scripts in development; production serves no HTML from the API. |
 | D24 | Host-neutral Docker images + guide; CI without secrets | User choice (recommended option). Works on Vercel/Render/Railway/Fly or a VPS; CI can never spend credits. |
+| D25 | Assistant uses Claude through the official `anthropic` SDK when `CLAUDE_API_KEY`/`ANTHROPIC_API_KEY` is set; otherwise Qwen | User request after the Qwen account was blocked. `ClaudeClient` keeps the same `chat()` interface, so the tool loop, its safety rules (no paid calls, no forecasts) and the tests are unchanged. Raw response blocks (including thinking) are replayed unchanged in the tool loop, as the Messages API requires. Default model `claude-opus-5-5`, effort `medium`, server-side refusal fallback on; no `temperature` (rejected by current Claude models). |
 | D13 | Frontend calls the backend directly from the browser (CORS limited to the frontend origin); Next.js reads **no** root `.env` | Next.js only loads `.env*` from `frontend/`, so server secrets in the root `.env` can never be inlined into the browser bundle. Verified by scanning the build output. |
 
 ## Decisions Needed Before Phase 1
@@ -1280,8 +1281,8 @@ These need your input. **Recommended options are marked ★.**
 22. **Credits remaining: 967,560** after Phase 3 (one-time, until 2027-01-14) ≈ 229 heatmaps. Was 980,220 after Phase 2.
 23. **Network-error edge case:** if a submission reaches FortyGuard but the reply is lost (network error), we mark the reservation as failed, although FortyGuard might still run and charge the task. This is rare. Reconciling the ledger against `/api/credits` will reveal it.
 20. **Supabase latency.** Each Data API request takes roughly 300–450 ms from the development machine; the readiness check makes three requests in sequence (~0.9–1.3 s total). The project's database is in AWS `eu-west-1`. This is fine for caching, because each cache lookup replaces a FortyGuard task that takes seconds to minutes. Phase 2 should avoid chatty per-tile database calls.
-34. **The Qwen account is blocked (`Arrearage`, overdue payment).** Every `chat/completions` call returns HTTP 400, while `GET /models` still works. **Action for the user:** settle the balance in Alibaba Cloud Model Studio, or provide another key. Until then the chat shows "temporarily unavailable"; maps, analysis and reports are unaffected.
-35. **The assistant has not been verified with the real model.** Prompt quality, tool choice and Qwen's tool-call format in multi-step loops have only been tested with a scripted model. A live check (a few conversations, small token cost) is needed once Qwen works.
+34. **Resolved 2026-12-16 by switching to Claude.** *Historical:* **The Qwen account is blocked (`Arrearage`, overdue payment).** Every `chat/completions` call returns HTTP 400, while `GET /models` still works. **Action for the user:** settle the balance in Alibaba Cloud Model Studio, or provide another key. Until then the chat shows "temporarily unavailable"; maps, analysis and reports are unaffected.
+35. **Resolved 2026-12-16 (Claude): three live conversations passed (see Testing Record).** *Historical:* **The assistant has not been verified with the real model.** Prompt quality, tool choice and Qwen's tool-call format in multi-step loops have only been tested with a scripted model. A live check (a few conversations, small token cost) is needed once Qwen works.
 36. **Report generation takes 10–15 s for 8 km Phoenix maps** (about 1–2.5 s for smaller ones). It runs off the event loop on one worker thread, so concurrent report requests queue. They are limited to 10 per 10 minutes per IP.
 37. ~~Generated PDFs accumulate.~~ **Resolved in Phase 6:** age- and size-based clean-up at startup and hourly. The random 128-bit download ids remain. Original note: **Generated PDFs accumulate** in `backend/outputs/reports/`, with no automatic clean-up yet. Anyone with a report's random 128-bit id can download it. Retention and clean-up belong in Phase 6 (deployment).
 38. **The chat and report rate limiters are in-memory**, the same caveat as Known Issue 29.
@@ -1321,6 +1322,9 @@ These need your input. **Recommended options are marked ★.**
 | 2026-12-16 (P1) | Data API with secret key, before the SQL was run | `PGRST205 Could not find the table 'public.api_results' in the schema cache` (×3); key accepted (OpenAPI root 200, no paths). Diagnosed as "migration not yet applied". |
 | 2026-12-16 (P1) | User ran `001_init.sql` in the Supabase SQL Editor; status page reported by user | ✅ Backend API OK; Configuration OK; Database OK, "Connected · 1283.4 ms" |
 | 2026-12-16 (P1) | `check_supabase()` called directly | ✅ `ok: true`, `missing_tables: []`, 886.7 ms |
+| 2026-12-16 (Claude) | Direct `ClaudeClient` two-step tool call (`claude-opus-5-5`) | ✅ `tool_calls` → tool result → final text; 386 + 434 tokens |
+| 2026-12-16 (Claude) | Live `/api/chat` on the dev backend: "What can you do?", "temperature in Phoenix tomorrow?", "heat map for downtown Phoenix on 2026-07-15" | ✅ Grounded capability answer (no tools); forecast refused, with saved maps listed (`search_place`, `list_saved_maps`); paid map only **proposed** (`confirm_paid` action, 4,220 credits shown, nothing spent). 3,758 / 12,564 / 14,595 tokens. **0 FortyGuard credits** |
+| 2026-12-16 (Claude) | `pytest -q` (new `tests/test_claude_client.py`: message/tool translation, thinking replay, refusal, SDK errors, provider selection), `ruff`, `pip-audit` | ✅ **154 passed**; ruff clean; 0 known vulnerabilities |
 | 2026-12-16 (P6+) | Qwen re-check at user request: `qwen4-35b-a3b`, `qwen-plus`, `qwen-turbo` (5-token calls) | ❌ `Arrearage` on both available models (`qwen-turbo` not offered on this endpoint). The block covers the whole Alibaba Cloud account, not the code. Fix: settle the Model Studio balance, or set `QWEN_API_BASE/KEY/MODEL_NAME` to another OpenAI-compatible provider with tool calling |
 | 2026-12-16 (P6+) | Raw-data restriction: `pytest -q`, `ruff` | First version answered 422 (not 404) for invalid bodies on the raw routes, because body validation runs before the route → routes now registered only when enabled. ✅ **145 passed**; ruff clean |
 | 2026-12-16 (P6+) | Live dev backend: raw routes, area result, tiles, saved conditions, OpenAPI | ✅ 404/404; `result: None` + summary; tiles 200; conditions 24 h; raw routes absent from schema |
@@ -1399,7 +1403,29 @@ These need your input. **Recommended options are marked ★.**
 
 ## Latest Checkpoint
 
-**Date:** 2026-12-16 (Phase 6 approved; raw-data routes restricted)
+**Date:** 2026-12-16 (AI assistant switched to Claude)
+
+**Completed:**
+- At the user's request, the assistant now uses Claude (`claude-opus-5-5`) through the official `anthropic` SDK. Files:
+  - new `backend/app/integrations/claude.py` and `backend/tests/test_claude_client.py`;
+  - `app/config.py`: `CLAUDE_API_KEY`/`ANTHROPIC_API_KEY`, `CLAUDE_MODEL`, `CLAUDE_EFFORT`, and `ai_provider`;
+  - `app/main.py`, `app/services/assistant.py`, `app/api/chat.py`;
+  - `requirements.txt`, `.env.example`, `DEPLOYMENT.md`.
+- Verified live: the tool loop works, the forecast question is refused, and paid work is only proposed. 154 backend tests pass. Known Issues 34 and 35 are resolved.
+
+**Note:** in `.env`, `QWEN_API_BASE`/`QWEN_MODEL_NAME` still hold the Alibaba values. They are ignored while `CLAUDE_API_KEY` is set.
+
+**Open:**
+- FortyGuard written public-use confirmation (Known Issue 11).
+- CI's first run on GitHub (Known Issue 43).
+- Rebuild both Docker images (Known Issue 44; the backend now needs `anthropic`).
+- Set a spend limit on the Anthropic key.
+
+**Waiting for:** The user's review. **No deployment or push without explicit approval.**
+
+---
+
+*Previous checkpoint (2026-12-16, Phase 6 approved; raw-data routes restricted):*
 
 **Completed:**
 - Raw pass-through routes off by default, and raw heatmap responses withheld.

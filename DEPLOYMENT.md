@@ -9,7 +9,7 @@ owner's explicit approval and the [pre-launch checklist](#7-pre-launch-checklist
 Browser ──HTTPS──► Frontend (Next.js, static pages + standalone server)
    │
    └─────HTTPS──► Backend (FastAPI, ONE instance) ──► FortyGuard REST + MCP (API key)
-                                                  ├─► Qwen (OpenAI-compatible API key)
+                                                  ├─► Claude (Anthropic API key) — or Qwen
                                                   ├─► Supabase Data API (secret key)
                                                   └─► Nominatim (place search, 1 req/s)
 ```
@@ -43,7 +43,9 @@ Backend (server-only; set in the host's secret store, **never** in the frontend)
 | Variable | Required | Example / default | Purpose |
 |---|---|---|---|
 | `FORTYGUARD_API_KEY` | yes | — | Temperature data (REST + MCP) |
-| `QWEN_API_BASE`, `QWEN_API_KEY`, `QWEN_MODEL_NAME` | yes | `qwen4-35b-a3b` | AI assistant |
+| `CLAUDE_API_KEY` (or `ANTHROPIC_API_KEY`) | yes* | `sk-ant-…` | AI assistant (Claude, Anthropic Messages API) |
+| `CLAUDE_MODEL`, `CLAUDE_EFFORT` | no | `claude-opus-5-5`, `medium` | Claude model and effort level |
+| `QWEN_API_BASE`, `QWEN_API_KEY`, `QWEN_MODEL_NAME` | *alternative | `qwen4-35b-a3b` | Used only when no Claude key is set |
 | `NEXT_PUBLIC_SUPABASE_URL` | yes | `https://<ref>.supabase.co` | Supabase project URL (public value) |
 | `SUPABASE_SECRET_KEY` | yes | `sb_secret_…` | Backend-only database access |
 | `APP_ENV` | yes | `production` | Docs off; strict CSP + HSTS on API responses |
@@ -102,7 +104,7 @@ docker build -f frontend/Dockerfile --build-arg NEXT_PUBLIC_API_BASE_URL=https:/
 | Liveness | `GET /health` (no external calls) |
 | Readiness | `GET /health/ready` (config + Supabase; cached 15 s) |
 | Credits | `GET /api/credits` and FortyGuard's usage report. The ledger matched FortyGuard exactly in every live test |
-| Logs | Backend logs to stdout. Provider errors (e.g. Qwen billing) appear there, **not** in the browser |
+| Logs | Backend logs to stdout. Provider errors (e.g. AI billing) appear there, **not** in the browser |
 | Abuse limits | Map tiles: 60 / 10 min / IP. Paid jobs: daily cap, reserve floor, per-IP hourly limit. Chat: 20 requests / 10 min / IP. Reports: 10 / 10 min / IP. Place search: 30 / min / IP. Body ≤ 512 KB |
 | Key rotation | Replace a key in the host's secret store and restart the backend. Nothing is cached in the images |
 | CI | `.github/workflows/ci.yml`: lint, tests, type check, build, dependency audits, image builds. No secrets |
@@ -112,8 +114,8 @@ docker build -f frontend/Dockerfile --build-arg NEXT_PUBLIC_API_BASE_URL=https:/
 - [ ] **FortyGuard usage terms:** written confirmation that a free public website may show FortyGuard
       data (Terms §4/§10 restrict redistribution; README Known Issue 11). HeatVision never offers raw data
       downloads, but maps, statistics and PDFs are derived displays.
-- [ ] **Qwen account in good standing** (it was blocked for overdue payment on 2026-12-16), plus a live
-      assistant check.
+- [x] **AI assistant working**: switched to Claude on 2026-12-16 and verified live (the Qwen account was
+      blocked for overdue payment). Set a spend limit for the Anthropic key in the Claude Console.
 - [ ] Credit policy agreed for the public: `CREDIT_DAILY_CAP`, `CREDIT_MIN_RESERVE` and
       `LIVE_JOBS_PER_IP_PER_HOUR`. The credits are a one-time allowance expiring 2027-01-14.
 - [ ] `APP_ENV=production`, `CORS_ORIGINS`, `ALLOWED_HOSTS` and `TRUSTED_PROXIES` set for the real domains. `RAW_API_ENABLED` **not** set.

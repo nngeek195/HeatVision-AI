@@ -21,6 +21,7 @@ from app.config import Settings, get_settings
 from app.integrations.fortyguard.client import FortyGuardClient
 from app.integrations.fortyguard_mcp import FortyGuardMcp
 from app.integrations.geocoding import Geocoder
+from app.integrations.claude import ClaudeClient
 from app.integrations.qwen import QwenClient
 from app.reports.service import ReportService
 from app.security import BodySizeLimitMiddleware, SecurityHeadersMiddleware
@@ -54,8 +55,13 @@ def build_services(app: FastAPI, settings: Settings, http: httpx.AsyncClient) ->
     app.state.jobs = jobs
     app.state.reports = reports
     mcp = FortyGuardMcp(http, settings.fortyguard_api_key.get_secret_value())
-    qwen = QwenClient(http, settings.qwen_api_base, settings.qwen_api_key.get_secret_value(), settings.qwen_model_name)
-    app.state.assistant = Assistant(qwen, app.state.geocoder, jobs, guard, reports, mcp)
+    if settings.ai_provider == "claude":
+        model = ClaudeClient(settings.claude_api_key.get_secret_value(), settings.claude_model, settings.claude_effort)
+    else:
+        model = QwenClient(http, settings.qwen_api_base, settings.qwen_api_key.get_secret_value(),
+                           settings.qwen_model_name)
+    log.info("AI assistant provider: %s (%s)", settings.ai_provider, model.model)
+    app.state.assistant = Assistant(model, app.state.geocoder, jobs, guard, reports, mcp)
 
 
 @asynccontextmanager

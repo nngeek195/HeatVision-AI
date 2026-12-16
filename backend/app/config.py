@@ -10,7 +10,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import ClassVar, Literal
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -61,6 +61,13 @@ class Settings(BaseSettings):
     max_estimated_tiles: int = 12_000       # area / granularity²; keeps responses ≲ 5 MB
     max_aoi_vertices: int = 500
 
+    # --- AI assistant. Claude (Anthropic Messages API) is used when a Claude key is set;
+    # otherwise the Qwen OpenAI-compatible endpoint below.
+    claude_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("claude_api_key", "CLAUDE_API_KEY", "ANTHROPIC_API_KEY"))
+    claude_model: str = "claude-opus-5-5"
+    claude_effort: Literal["low", "medium", "high", "xhigh", "max"] = "medium"
+
     # --- Qwen (OpenAI-compatible endpoint)
     qwen_api_base: str | None = None
     qwen_api_key: SecretStr | None = None
@@ -74,9 +81,6 @@ class Settings(BaseSettings):
     # Variables that must be present for the platform to be fully functional.
     REQUIRED: ClassVar[tuple[str, ...]] = (
         "fortyguard_api_key",
-        "qwen_api_base",
-        "qwen_api_key",
-        "qwen_model_name",
         "next_public_supabase_url",
         "supabase_secret_key",
     )
@@ -90,7 +94,24 @@ class Settings(BaseSettings):
                 value = value.get_secret_value()
             if not value:
                 missing.append(name.upper())
+        if self.ai_provider is None:
+            missing.append("CLAUDE_API_KEY")
         return missing
+
+    @staticmethod
+    def _filled(value) -> bool:
+        if isinstance(value, SecretStr):
+            value = value.get_secret_value()
+        return bool(value)
+
+    @property
+    def ai_provider(self) -> Literal["claude", "qwen"] | None:
+        """Which AI backend the assistant uses: Claude if its key is set, else Qwen if fully configured."""
+        if self._filled(self.claude_api_key):
+            return "claude"
+        if all(self._filled(v) for v in (self.qwen_api_base, self.qwen_api_key, self.qwen_model_name)):
+            return "qwen"
+        return None
 
     @property
     def is_production(self) -> bool:
