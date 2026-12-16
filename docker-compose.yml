@@ -1,0 +1,40 @@
+# Production-like local run of HeatVision AI (Phase 6). Not a public deployment.
+#   docker compose up --build        → frontend http://localhost:3020, backend http://localhost:8020
+# If downloads inside containers are slow or time out on your network, build with the host network:
+#   docker build --network host -f backend/Dockerfile -t heatvision-backend:local .
+#   docker build --network host -f frontend/Dockerfile --build-arg NEXT_PUBLIC_API_BASE_URL=http://localhost:8020 \
+#     -t heatvision-frontend:local .
+#   docker compose up --no-build
+# Secrets come from the root .env (never baked into images). Ports bind to 127.0.0.1 only.
+services:
+  backend:
+    image: heatvision-backend:local
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    environment:
+      APP_ENV: production
+      CORS_ORIGINS: '["http://localhost:3020"]'
+      ALLOWED_HOSTS: '["localhost", "127.0.0.1"]'
+    ports:
+      - "127.0.0.1:8020:8000"
+    volumes:
+      - reports:/app/backend/outputs/reports
+    restart: unless-stopped
+
+  frontend:
+    image: heatvision-frontend:local
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8020
+    ports:
+      - "127.0.0.1:3020:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  reports:

@@ -1,36 +1,103 @@
 @import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
 
 /*
- * HeatVision AI — foundation tokens (Phase 1).
- * Core pairs: Wine on Blush, Slate on Mint (contrast checked, see README).
- * The full design system is built in Phase 3. Brand colours are never used
- * for the temperature scale.
+ * HeatVision AI design tokens (Phase 3). Documented in README → Design System.
+ * Core pairs: Wine on Blush, Slate on Mint. Text/background pairs are
+ * contrast-checked (see README). Brand colours are never used for temperatures;
+ * the heat scale lives in lib/heat-scale.ts.
  */
 :root {
-  --wine: #6b1d3a;
-  --blush: #f8e5e8;
-  --slate: #2e3c45;
-  --mint: #ddf3ea;
+  /* Wine on Blush */
+  --wine-900: #4a1328;
+  --wine-700: #6b1d3a;
+  --wine-500: #8e2b50;
+  --blush-50: #fdf5f6;
+  --blush-100: #f8e5e8;
+  --blush-200: #f0cfd5;
+
+  /* Slate on Mint */
+  --slate-900: #1e292f;
+  --slate-700: #2e3c45;
+  --slate-500: #4f5f69;
+  --mint-50: #f1faf6;
+  --mint-100: #ddf3ea;
+  --mint-700: #1f6b4a;
+
+  /* Neutrals and semantics */
   --surface: #ffffff;
-  --muted: #5b6770;
-  --ok: #1f6b4a;
-  --fail: #8a1c2b;
+  --canvas: var(--blush-50);
+  --line: rgb(46 60 69 / 0.14);
+  --line-strong: rgb(46 60 69 / 0.28);
+  --ink: var(--slate-900);
+  --ink-soft: var(--slate-500);
+  --success: var(--mint-700);
+  --danger: #9b1c2e;
+  --warning-ink: #7a4a00;
+  --warning-bg: #fff4dc;
+  --focus: var(--wine-500);
 }
 
 @theme inline {
-  --color-wine: var(--wine);
-  --color-blush: var(--blush);
-  --color-slate: var(--slate);
-  --color-mint: var(--mint);
+  --color-wine-900: var(--wine-900);
+  --color-wine-700: var(--wine-700);
+  --color-wine-500: var(--wine-500);
+  --color-blush-50: var(--blush-50);
+  --color-blush-100: var(--blush-100);
+  --color-blush-200: var(--blush-200);
+  --color-slate-900: var(--slate-900);
+  --color-slate-700: var(--slate-700);
+  --color-slate-500: var(--slate-500);
+  --color-mint-50: var(--mint-50);
+  --color-mint-100: var(--mint-100);
+  --color-mint-700: var(--mint-700);
   --color-surface: var(--surface);
-  --color-muted: var(--muted);
-  --color-ok: var(--ok);
-  --color-fail: var(--fail);
+  --color-canvas: var(--canvas);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning-ink: var(--warning-ink);
+  --color-warning-bg: var(--warning-bg);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+
+  --shadow-card: 0 1px 2px rgb(30 41 47 / 0.06), 0 4px 16px rgb(30 41 47 / 0.06);
+  --shadow-float: 0 2px 6px rgb(30 41 47 / 0.10), 0 12px 32px rgb(30 41 47 / 0.12);
 }
 
-body {
-  background: var(--blush);
-  color: var(--slate);
+html, body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* MapLibre controls in brand style */
+.maplibregl-ctrl-group {
+  border-radius: var(--radius-md) !important;
+  box-shadow: var(--shadow-card) !important;
+}
+.maplibregl-ctrl-attrib {
+  font-size: 11px;
 }

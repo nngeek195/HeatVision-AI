@@ -1,0 +1,1 @@
+"""FortyGuard Temperature API integration."""

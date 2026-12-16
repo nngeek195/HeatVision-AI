@@ -1,0 +1,113 @@
+{
+  "run_at_utc": "2026-12-16T01:51:43.485059+00:00",
+  "areas": {
+    "miami": {
+      "city": "Miami",
+      "status": "failed",
+      "error": "Rejected by FortyGuard: HTTP 400: FortyGuard currently provides data only for supported regions within the United States. The requested location is outside supported U.S. coverage. Availability within the United States also depends on the tool, location, date, and data source.",
+      "elapsed_s": 6.6,
+      "cache_key": "9b8430ee13066fd0607e80e08fbcebe629f7aff4eb0914cf6fb559fe3ef53b7a"
+    },
+    "new-york": {
+      "city": "New York",
+      "status": "failed",
+      "error": "Rejected by FortyGuard: HTTP 400: FortyGuard currently provides data only for supported regions within the United States. The requested location is outside supported U.S. coverage. Availability within the United States also depends on the tool, location, date, and data source.",
+      "elapsed_s": 5.6,
+      "cache_key": "639d751cd5942329ce882f2417da222aeba050cc8b0ce72f67e9835bdc16da7d"
+    },
+    "las-vegas": {
+      "city": "Las Vegas",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 30.9,
+      "cache_key": "22c4d962f67509f50a8a688c17b2803b018d9ed39ea1bce841243724b20f4131",
+      "n_tiles": 6226,
+      "compact_kib": 361.2,
+      "temperature_stats": {
+        "mean": 37.25843947960167,
+        "maximum": 37.8499,
+        "minimum": 36.3361,
+        "standard_deviation": 0.33681483930618855
+      },
+      "tile_average_temperature": {
+        "min": 36.34,
+        "max": 37.85,
+        "mean": 37.26
+      },
+      "tile_min_temperature": {
+        "min": 30.71,
+        "max": 34.38,
+        "mean": 32.76
+      },
+      "tile_max_temperature": {
+        "min": 41.01,
+        "max": 41.52,
+        "mean": 41.32
+      },
+      "null_values": 0
+    },
+    "houston": {
+      "city": "Houston",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 32.1,
+      "cache_key": "61462380edccd01e7416a8f49fc018e65294207c00d36d68f6dce6b9c64f3536",
+      "n_tiles": 6404,
+      "compact_kib": 359.2,
+      "temperature_stats": {
+        "mean": 31.148093425983763,
+        "maximum": 32.2455,
+        "minimum": 30.2979,
+        "standard_deviation": 0.5688745738038219
+      },
+      "tile_average_temperature": {
+        "min": 30.3,
+        "max": 32.25,
+        "mean": 31.15
+      },
+      "tile_min_temperature": {
+        "min": 26.43,
+        "max": 27.36,
+        "mean": 26.85
+      },
+      "tile_max_temperature": {
+        "min": 34.58,
+        "max": 36.92,
+        "mean": 35.79
+      },
+      "null_values": 0
+    },
+    "phoenix": {
+      "city": "Phoenix",
+      "status": "completed",
+      "error": null,
+      "elapsed_s": 42.0,
+      "cache_key": "67f291147e0e9f429c4dfed6b7fc3c13d5b44e7334b31cf0ff1f4689333d071f",
+      "n_tiles": 6281,
+      "compact_kib": 363.9,
+      "temperature_stats": {
+        "mean": 36.97082361088999,
+        "maximum": 37.091,
+        "minimum": 36.6465,
+        "standard_deviation": 0.07401229402578602
+      },
+      "tile_average_temperature": {
+        "min": 36.65,
+        "max": 37.09,
+        "mean": 36.97
+      },
+      "tile_min_temperature": {
+        "min": 32.62,
+        "max": 33.55,
+        "mean": 32.97
+      },
+      "tile_max_temperature": {
+        "min": 40.02,
+        "max": 40.36,
+        "mean": 40.18
+      },
+      "null_values": 0
+    }
+  },
+  "credits_spent": 12660
+}

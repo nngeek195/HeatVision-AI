@@ -1,0 +1,337 @@
+{
+  "run_at_utc": "2026-12-16T01:40:54.087728+00:00",
+  "aoi_bbox": [
+    -112.084765,
+    33.439356,
+    -112.063235,
+    33.457444
+  ],
+  "date": "2025-07-15",
+  "steps": {
+    "A_heatmap_day": {
+      "http_status": 202,
+      "status": "completed",
+      "cached": false,
+      "elapsed_s": 23.6,
+      "activity_id_present": true,
+      "error": null,
+      "n_tiles": 420,
+      "tile_property_keys": [
+        "average_temperature",
+        "max_temperature",
+        "min_temperature",
+        "tile_id"
+      ],
+      "stats_data_keys": [
+        "normal_temperature_distribution",
+        "overall_temperature_distribution",
+        "temperature_frequency",
+        "temperature_stats"
+      ],
+      "temperature_stats": {
+        "mean": 36.991978571428575,
+        "maximum": 37.0233,
+        "minimum": 36.9057,
+        "standard_deviation": 0.025695610684618998
+      },
+      "tile_average_temperature": {
+        "min": 36.9057,
+        "mean": 36.992,
+        "max": 37.0233
+      },
+      "tile_min_temperature": {
+        "min": 32.6726,
+        "mean": 32.896,
+        "max": 33.143
+      },
+      "tile_max_temperature": {
+        "min": 40.1132,
+        "mean": 40.207,
+        "max": 40.2967
+      }
+    },
+    "B_heatmap_0300": {
+      "http_status": 202,
+      "status": "completed",
+      "cached": false,
+      "elapsed_s": 36.5,
+      "activity_id_present": true,
+      "error": null,
+      "n_tiles": 420,
+      "tile_property_keys": [
+        "average_temperature",
+        "max_temperature",
+        "min_temperature",
+        "tile_id"
+      ],
+      "stats_data_keys": [
+        "normal_temperature_distribution",
+        "overall_temperature_distribution",
+        "temperature_frequency",
+        "temperature_stats"
+      ],
+      "temperature_stats": {
+        "mean": 33.59921571428571,
+        "maximum": 33.6847,
+        "minimum": 33.473,
+        "standard_deviation": 0.05052777671986284
+      },
+      "tile_average_temperature": {
+        "min": 33.473,
+        "mean": 33.599,
+        "max": 33.6847
+      },
+      "tile_min_temperature": {
+        "min": 33.473,
+        "mean": 33.599,
+        "max": 33.6847
+      },
+      "tile_max_temperature": {
+        "min": 33.473,
+        "mean": 33.599,
+        "max": 33.6847
+      }
+    },
+    "C_heatmap_1500": {
+      "http_status": 202,
+      "status": "completed",
+      "cached": false,
+      "elapsed_s": 38.1,
+      "activity_id_present": true,
+      "error": null,
+      "n_tiles": 420,
+      "tile_property_keys": [
+        "average_temperature",
+        "max_temperature",
+        "min_temperature",
+        "tile_id"
+      ],
+      "stats_data_keys": [
+        "normal_temperature_distribution",
+        "overall_temperature_distribution",
+        "temperature_frequency",
+        "temperature_stats"
+      ],
+      "temperature_stats": {
+        "mean": 39.866764999999994,
+        "maximum": 39.9277,
+        "minimum": 39.7898,
+        "standard_deviation": 0.04274661078834455
+      },
+      "tile_average_temperature": {
+        "min": 39.7898,
+        "mean": 39.867,
+        "max": 39.9277
+      },
+      "tile_min_temperature": {
+        "min": 39.7898,
+        "mean": 39.867,
+        "max": 39.9277
+      },
+      "tile_max_temperature": {
+        "min": 39.7898,
+        "mean": 39.867,
+        "max": 39.9277
+      }
+    },
+    "D_repeat_A": {
+      "http_status": 200,
+      "status": "completed",
+      "cached": true,
+      "elapsed_s": 0.0,
+      "activity_id_present": true,
+      "error": null,
+      "n_tiles": 420,
+      "tile_property_keys": [
+        "average_temperature",
+        "max_temperature",
+        "min_temperature",
+        "tile_id"
+      ],
+      "stats_data_keys": [
+        "normal_temperature_distribution",
+        "overall_temperature_distribution",
+        "temperature_frequency",
+        "temperature_stats"
+      ],
+      "temperature_stats": {
+        "mean": 36.991978571428575,
+        "maximum": 37.0233,
+        "minimum": 36.9057,
+        "standard_deviation": 0.025695610684618998
+      },
+      "tile_average_temperature": {
+        "min": 36.9057,
+        "mean": 36.992,
+        "max": 37.0233
+      },
+      "tile_min_temperature": {
+        "min": 32.6726,
+        "mean": 32.896,
+        "max": 33.143
+      },
+      "tile_max_temperature": {
+        "min": 40.1132,
+        "mean": 40.207,
+        "max": 40.2967
+      }
+    },
+    "E_env_params_day": {
+      "http_status": 202,
+      "status": "completed",
+      "cached": false,
+      "elapsed_s": 6.9,
+      "error": null,
+      "temperature_anchor_c": 40.207,
+      "metadata": {
+        "timezone": "America/Phoenix",
+        "time_range": {
+          "end": "2025-07-15T23:00:00-07:00",
+          "count": 24,
+          "start": "2025-07-15T00:00:00-07:00",
+          "interval": "1h"
+        },
+        "timezone_offset_hours": -7
+      },
+      "first_last_timestamp": [
+        "2025-07-15T00:00:00-07:00",
+        "2025-07-15T23:00:00-07:00"
+      ],
+      "location": {
+        "lat": 33.4484,
+        "lon": -112.074,
+        "elevation": 333.0,
+        "temperature": 40.207
+      },
+      "parameter_names": [
+        "air_quality:idx",
+        "air_quality_no2:idx",
+        "air_quality_o3:idx",
+        "air_quality_pm10:idx",
+        "air_quality_pm2p5:idx",
+        "air_quality_so2:idx",
+        "apparent_temperature_celsius",
+        "aqi_us_co",
+        "cloud_cover_octas",
+        "co2_ppm",
+        "heat_index_celsius",
+        "methane_ppb",
+        "precipitation_mm",
+        "relative_humidity_percent",
+        "wet_bulb_temperature_celsius"
+      ],
+      "null_parameters": [],
+      "apparent_temperature_c_by_hour": [
+        32.0,
+        31.0,
+        30.3,
+        30.0,
+        29.5,
+        28.9,
+        30.6,
+        31.4,
+        33.3,
+        35.1,
+        37.0,
+        39.6,
+        41.3,
+        42.5,
+        40.7,
+        39.3,
+        34.8,
+        37.3,
+        38.6,
+        38.0,
+        36.9,
+        36.1,
+        35.3,
+        32.7
+      ],
+      "heat_index_c_by_hour": [
+        41.1,
+        42.0,
+        42.8,
+        42.9,
+        43.1,
+        43.3,
+        43.6,
+        42.4,
+        41.5,
+        41.0,
+        40.8,
+        40.3,
+        39.9,
+        39.5,
+        40.0,
+        40.2,
+        45.8,
+        42.8,
+        39.4,
+        40.0,
+        40.7,
+        41.3,
+        41.8,
+        44.3
+      ],
+      "relative_humidity_by_hour": [
+        24.1,
+        26.6,
+        28.4,
+        28.7,
+        29.2,
+        29.5,
+        30.3,
+        27.4,
+        25.2,
+        24.1,
+        23.4,
+        22.1,
+        20.9,
+        19.7,
+        21.0,
+        21.7,
+        34.6,
+        28.5,
+        19.3,
+        21.2,
+        23.0,
+        24.7,
+        26.0,
+        31.6
+      ],
+      "solar_irradiance": {
+        "clear_sky": {
+          "dhi": 85.63,
+          "dni": 691.61,
+          "ghi": 577.11
+        },
+        "description": "These modeled clear-sky irradiance estimates in W/m\u00b2 are averaged over daytime hours from 2025-07-15 00:00 to 2025-07-15 23:00. GHI is global horizontal irradiance, DNI is direct normal irradiance, and DHI is diffuse horizontal irradiance."
+      }
+    }
+  },
+  "credits_before": {
+    "plan_type": "Premium",
+    "credits_used": 4220,
+    "credits_remaining": 995780,
+    "credits_by_product": {
+      "api": 4220,
+      "mcp": 0,
+      "unlabelled": 0
+    },
+    "spent_today_estimated": 0,
+    "fetched_at": "2026-12-16T01:40:56.155527+00:00"
+  },
+  "credits_after": {
+    "plan_type": "Premium",
+    "credits_used": 19780,
+    "credits_remaining": 980220,
+    "credits_by_product": {
+      "api": 19780,
+      "mcp": 0,
+      "unlabelled": 0
+    },
+    "spent_today_estimated": 15560,
+    "fetched_at": "2026-12-16T01:42:53.022551+00:00"
+  },
+  "credits_spent_this_run": 15560
+}

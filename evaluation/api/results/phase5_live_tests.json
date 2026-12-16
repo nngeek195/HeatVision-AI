@@ -1,0 +1,108 @@
+{
+  "mcp-free": {
+    "run_at_utc": "2026-12-16T04:43:46.152142+00:00",
+    "credit_balance": {
+      "available_credits": 933540
+    },
+    "server_info": {
+      "name": "FortyGuard",
+      "version": "4.0.11"
+    }
+  },
+  "reports-free": {
+    "run_at_utc": "2026-12-16T04:43:51.648175+00:00",
+    "overview": {
+      "status": 200,
+      "seconds": 10.0,
+      "report_id": "9dd5967190cb451cb51b089c19c04119",
+      "title": "Area Heat Overview \u2014 Phoenix, AZ",
+      "pages": 3,
+      "size_kb": 151.5
+    },
+    "hotspot_brief": {
+      "status": 200,
+      "seconds": 11.0,
+      "report_id": "25a46f7e5c44409a9c7c1c611f5fa7df",
+      "title": "Hotspot & Conditions Brief \u2014 Phoenix, AZ",
+      "pages": 3,
+      "size_kb": 127.4
+    }
+  },
+  "over-time-phoenix": {
+    "run_at_utc": "2026-12-16T04:44:12.639564+00:00",
+    "plan": {
+      "ready": false,
+      "estimated_credits": 12660,
+      "notes": []
+    },
+    "missing_dates": [
+      "2025-07-12",
+      "2025-07-13",
+      "2025-07-14"
+    ],
+    "fetched": [
+      {
+        "date": "2025-07-12",
+        "status": "completed",
+        "error": null,
+        "cache_key": "631a79a3d6cdc192d51fbcf601cce7369058ae34bc376620a9a401d43a3151ff",
+        "elapsed_s": 44.0,
+        "summary": {
+          "n_tiles": 6281,
+          "temperature_stats": {
+            "mean": 37.01157861805445,
+            "maximum": 37.1107,
+            "minimum": 36.6151,
+            "standard_deviation": 0.07762757077848632
+          },
+          "analysis_stats": null
+        }
+      },
+      {
+        "date": "2025-07-13",
+        "status": "completed",
+        "error": null,
+        "cache_key": "e755d4c485532f93ec41df36e2bbd7486470f23aa54bb20c301d36047cbd5a71",
+        "elapsed_s": 44.9,
+        "summary": {
+          "n_tiles": 6281,
+          "temperature_stats": {
+            "mean": 37.245492676325426,
+            "maximum": 37.4388,
+            "minimum": 36.8598,
+            "standard_deviation": 0.1081082221128137
+          },
+          "analysis_stats": null
+        }
+      },
+      {
+        "date": "2025-07-14",
+        "status": "completed",
+        "error": null,
+        "cache_key": "25b4c3c73167c49ce1c60b215bf20593a68bbe64da3e1ba14d01204f363354a3",
+        "elapsed_s": 32.9,
+        "summary": {
+          "n_tiles": 6281,
+          "temperature_stats": {
+            "mean": 37.02876256965451,
+            "maximum": 37.1665,
+            "minimum": 36.6378,
+            "standard_deviation": 0.08912464283356832
+          },
+          "analysis_stats": null
+        }
+      }
+    ],
+    "generate_status": 200,
+    "generate_s": 14.9,
+    "report": {
+      "report_id": "8b99ceb1739145e790d2dddc009ee5dd",
+      "title": "Heat Over Time \u2014 Phoenix, AZ",
+      "pages": 2,
+      "size_kb": 134.0
+    },
+    "pdf_ok": true,
+    "credits_before": 933540,
+    "credits_after": 920880
+  }
+}
