@@ -246,3 +246,12 @@ def test_reservation_released_if_job_row_cannot_be_written():
     store, fg = asyncio.run(go())
     assert store.tables["credit_ledger"][0]["status"] == "failed"
     assert fg.submissions == []
+
+
+def test_no_daily_cap_by_default():
+    from app.config import Settings
+    assert Settings(_env_file=None).credit_daily_cap is None
+    jobs, store, fg, http = build()
+    assert jobs._guard.within_daily_cap(10**9, 4220)
+    jobs2, *_ = build(credit_daily_cap=5000)
+    assert not jobs2._guard.within_daily_cap(1000, 4220) and jobs2._guard.within_daily_cap(0, 4220)

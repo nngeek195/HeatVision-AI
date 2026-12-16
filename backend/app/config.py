@@ -51,7 +51,8 @@ class Settings(BaseSettings):
     fortyguard_credits_env_params: int = 2900
 
     # --- Credit budget guard (credits are a one-time allowance for this key)
-    credit_daily_cap: int = 84_400          # ~20 heatmaps per UTC day (user decision 2026-12-16; was 42,200)
+    # No daily cap unless set (owner decision 2026-12-16; was 84,400). Set e.g. CREDIT_DAILY_CAP=84400 to re-enable.
+    credit_daily_cap: int | None = None
     credit_min_reserve: int = 100_000       # never spend below this balance
     usage_cache_ttl_s: float = 300.0        # how long a usage lookup is trusted
     live_jobs_per_ip_per_hour: int = 12     # cache hits do not count; 12 allows a 6-day report + extras (was 5)

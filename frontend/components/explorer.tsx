@@ -22,6 +22,7 @@ import { Segmented } from "@/components/ui/segmented";
 import {
   api, ApiError, type Analysis, type AreaRequest, type ChatContext, type CompactHeatmap, type Credits,
   type DateTimeSpec, type DryRun, type JobEnvelope, type ShowcaseArea, type UiAction,
+  todayBudget,
 } from "@/lib/api";
 import type { Layer } from "@/lib/layers";
 import { columnStats } from "@/lib/geo";
@@ -526,8 +527,7 @@ export function Explorer() {
           {credits?.credits_remaining != null && (
             <p className="flex items-center gap-1.5">
               <Coins aria-hidden className="size-3.5" />
-              {credits.credits_remaining.toLocaleString()} FortyGuard credits left · today{" "}
-              {credits.spent_today_estimated.toLocaleString()} / {credits.daily_cap.toLocaleString()}
+              {credits.credits_remaining.toLocaleString()} FortyGuard credits left · {todayBudget(credits.spent_today_estimated, credits.daily_cap)}
             </p>
           )}
           <p>
@@ -592,7 +592,7 @@ function ActionCard({ hasSelection, dry, job, showing, tilesError, onGenerate }:
       <p className="font-medium text-ink">New map for this area</p>
       <p className="mt-1 text-ink-soft">
         {data.area_km2} km² at {data.granularity_m} m. Uses <strong className="text-ink">{data.estimated_credits.toLocaleString()}</strong>{" "}
-        FortyGuard credits (today: {budget.spent_today_estimated.toLocaleString()} of {budget.daily_cap.toLocaleString()}).
+        FortyGuard credits ({todayBudget(budget.spent_today_estimated, budget.daily_cap)}).
       </p>
       {budget.within_cap ? (
         <Button className="mt-3 w-full" onClick={onGenerate}>Generate map</Button>

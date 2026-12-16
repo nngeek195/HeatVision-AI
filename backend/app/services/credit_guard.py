@@ -3,8 +3,8 @@
 This key holds a one-time allowance of FortyGuard credits, so every live call
 goes through `reserve()`, which enforces three limits before anything is spent:
 
-1. Daily cap: the estimated credits of today's (UTC) live calls, including
-   in-flight ones, may not exceed `credit_daily_cap`.
+1. Daily cap (optional; off unless `credit_daily_cap` is set): the estimated credits of
+   today's (UTC) live calls, including in-flight ones, may not exceed it.
 2. Reserve floor: the remaining balance (from FortyGuard's own usage endpoint,
    minus our in-flight reservations) must stay above `credit_min_reserve`.
 3. Fail closed: if the balance cannot be verified, nothing is spent.
@@ -48,8 +48,12 @@ class CreditGuard:
         self.lock = asyncio.Lock()           # serialises check-and-reserve
 
     @property
-    def daily_cap(self) -> int:
+    def daily_cap(self) -> int | None:
         return self._settings.credit_daily_cap
+
+    def within_daily_cap(self, spent: int, cost: int) -> bool:
+        cap = self._settings.credit_daily_cap
+        return cap is None or spent + cost <= cap
 
     def cost_of(self, endpoint: str) -> int:
         return {
@@ -111,7 +115,7 @@ class CreditGuard:
         """
         cost = self.cost_of(endpoint)
         spent = await self.spent_today()
-        if spent + cost > self._settings.credit_daily_cap:
+        if not self.within_daily_cap(spent, cost):
             raise BudgetExceeded(
                 f"Daily credit cap reached ({spent:,} of {self._settings.credit_daily_cap:,} "
                 f"credits used today, UTC). New data can be generated tomorrow; cached "

@@ -52,7 +52,7 @@ Backend (server-only; set in the host's secret store, **never** in the frontend)
 | `CORS_ORIGINS` | yes | `["https://heatvision.example.org"]` | Frontend origin(s), JSON list |
 | `ALLOWED_HOSTS` | yes | `["api.heatvision.example.org"]` | Host-header allow-list |
 | `TRUSTED_PROXIES` | yes behind a proxy | `["10.0.0.0/8"]` | Only these peers may set `X-Forwarded-For`. Use the proxy address range **your host documents**. If it is wrong, every visitor shares the proxy's rate limit (too strict), or visitors can fake their IP (too loose) |
-| `CREDIT_DAILY_CAP` | recommended | `84400` | FortyGuard credits per UTC day. Consider lowering for public launch |
+| `CREDIT_DAILY_CAP` | optional | unset (no daily cap) | FortyGuard credits per UTC day. **Off by default** (owner decision 2026-12-16). Set a number to re-enable |
 | `CREDIT_MIN_RESERVE` | recommended | `100000` | Never spend below this balance |
 | `LIVE_JOBS_PER_IP_PER_HOUR` | optional | `12` | New paid jobs per visitor per hour |
 | `REPORT_RETENTION_DAYS`, `REPORT_MAX_TOTAL_MB` | optional | `7`, `500` | PDF clean-up |

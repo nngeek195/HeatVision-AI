@@ -7,7 +7,7 @@ import { CartesianGrid, Legend as ChartLegend, Line, LineChart, Tooltip, XAxis, 
 import { Callout } from "@/components/analysis/hotspots-panel";
 import { Provenance } from "@/components/provenance";
 import { Button } from "@/components/ui/button";
-import { api, ApiError, type EnvDryRun, type EnvEnvelope, type EnvResult, type Spot } from "@/lib/api";
+import { api, ApiError, todayBudget, type EnvDryRun, type EnvEnvelope, type EnvResult, type Spot } from "@/lib/api";
 import { useJob } from "@/lib/use-job";
 import { cToF, formatTemp, formatTempBoth, type TempUnit } from "@/lib/units";
 
@@ -119,8 +119,7 @@ function CostCard({ dry, running, jobStatus, jobError, onGenerate }: {
   return (
     <div className="rounded-lg border border-line bg-surface p-4 text-sm shadow-[var(--shadow-card)]">
       <p className="text-ink-soft">
-        Uses <strong className="text-ink">{d.estimated_credits.toLocaleString()}</strong> FortyGuard credits (today{" "}
-        {d.daily_budget.spent_today_estimated.toLocaleString()} of {d.daily_budget.daily_cap.toLocaleString()}). Reference
+        Uses <strong className="text-ink">{d.estimated_credits.toLocaleString()}</strong> FortyGuard credits ({todayBudget(d.daily_budget.spent_today_estimated, d.daily_budget.daily_cap)}). Reference
         temperature: {d.anchor.temperature_c.toFixed(2)} °C, the {d.anchor.source} at this location.
       </p>
       {d.daily_budget.within_cap

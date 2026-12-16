@@ -83,7 +83,7 @@ def test_credits_summary_hides_identifiers(api):
     assert resp.status_code == 200
     body = resp.json()
     assert body["plan_type"] == "Premium" and body["credits_remaining"] == 995_780
-    assert body["daily_cap"] == 84_400
+    assert body["daily_cap"] is None  # no daily cap by default (owner decision)
     assert "sub_secret_should_not_leak" not in resp.text
     assert "subscription_id" not in body and "api_key" not in body
 
